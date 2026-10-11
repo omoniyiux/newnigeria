@@ -52,7 +52,7 @@ export function RoadActors({ buildings }: { buildings: Building[] }) {
     const barrier = new THREE.InstancedMesh(barrierGeo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), MAX_BARRIERS);
     for (const m of [police, agbero, barrier]) {
       m.count = 0;
-      m.castShadow = true;
+      m.castShadow = m === barrier;
       m.frustumCulled = false;
     }
     return { police, agbero, barrier };

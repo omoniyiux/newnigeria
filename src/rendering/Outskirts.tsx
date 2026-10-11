@@ -6,6 +6,7 @@ import { AIRPORT, onIslands, type TerrainData } from '../game/world/terrain';
 import { Rng } from '../game/simulation/rng';
 import { Geo, PART } from './geo';
 import { corridorDistance } from './corridors';
+import { inFarm } from './Farms';
 import { externalRoutes } from './Scenery';
 
 function distToRoutes(x: number, z: number, routes: THREE.Vector3[][]): number {
@@ -94,7 +95,7 @@ export function Outskirts({ terrain }: { terrain: TerrainData }) {
       if (onIslandCore(x, z)) continue;
       if (forest(x, z) > 0.2) continue;
       const road = distToRoutes(x, z, routes);
-      if (road < 7 || corridorDistance(terrain, x, z) < 12) continue;
+      if (road < 7 || corridorDistance(terrain, x, z) < 12 || inFarm(terrain, x, z)) continue;
       const nearCity = Math.max(0, 1 - cd / 260);
       const nearRoad = Math.max(0, 1 - road / 70);
       const cluster = noise(x * 0.012, z * 0.012) * 0.5 + 0.5;
@@ -111,26 +112,6 @@ export function Outskirts({ terrain }: { terrain: TerrainData }) {
       });
     }
 
-    // Farm plots on gentle land north-west of the district.
-    const farm = new Geo();
-    for (let n = 0; n < 60; n++) {
-      const x = rng.range(-700, -220);
-      const z = rng.range(-700, 120);
-      if (forest(x, z) > 0 || terrain.sdfAt(x, z) < 20 || distToRoutes(x, z, routes) < 12 || corridorDistance(terrain, x, z) < 16) continue;
-      const w = rng.range(18, 40), d = rng.range(14, 30);
-      const ang = rng.range(0, Math.PI);
-      const rows = Math.floor(d / 2.2);
-      const colors = [0x6f8f2f, 0x8aa63a, 0xa88a4a, 0x5d7f2a, 0xb6a35a];
-      const base = colors[n % colors.length];
-      farm.with(x, 0, z, ang, () => {
-        for (let r = 0; r < rows; r++) {
-          const lz = -d / 2 + r * 2.2;
-          const y = terrain.sample(x, z) + 0.12;
-          farm.box(-w / 2, y, lz, w / 2, y + 0.18, lz + 1.4, r % 2 ? base : 0x7a5a3a, PART.fixed);
-        }
-      });
-    }
-
     // Boulders on cliff tops, slopes and rocky shores.
     const rocks: { x: number; y: number; z: number; s: number; r: number }[] = [];
     for (let n = 0; n < 16000 && rocks.length < 1400; n++) {
@@ -141,11 +122,11 @@ export function Outskirts({ terrain }: { terrain: TerrainData }) {
       const slope = Math.abs(terrain.sample(x + 2, z) - terrain.sample(x - 2, z)) + Math.abs(terrain.sample(x, z + 2) - terrain.sample(x, z - 2));
       const shore = s < 8;
       if (!(slope > 2.2 || (shore && rng.chance(0.08)) || rng.chance(0.012))) continue;
-      if (distToRoutes(x, z, routes) < 8 || corridorDistance(terrain, x, z) < 8) continue;
+      if (distToRoutes(x, z, routes) < 8 || corridorDistance(terrain, x, z) < 8 || inFarm(terrain, x, z)) continue;
       rocks.push({ x, z, y: terrain.sample(x, z) - 0.4, s: rng.range(0.8, slope > 2.2 ? 4.5 : 2.4), r: rng.range(0, Math.PI * 2) });
     }
 
-    return { houses, farm: farm.toGeometry(), rocks };
+    return { houses, rocks };
   }, [terrain]);
 
   const houseMeshes = useMemo(() => {
@@ -190,7 +171,7 @@ export function Outskirts({ terrain }: { terrain: TerrainData }) {
       mesh.setColorAt(k, col.setHSL(0.08 + (k % 4) * 0.01, 0.12 + (k % 3) * 0.04, 0.42 + (k % 5) * 0.04));
     });
     mesh.count = data.rocks.length;
-    mesh.castShadow = true;
+    mesh.castShadow = false;
     mesh.receiveShadow = true;
     mesh.computeBoundingSphere();
     return mesh;
@@ -206,9 +187,6 @@ export function Outskirts({ terrain }: { terrain: TerrainData }) {
         <primitive key={k} object={m} />
       ))}
       <primitive object={rockMesh} />
-      <mesh geometry={data.farm} receiveShadow>
-        <meshStandardMaterial vertexColors roughness={0.95} />
-      </mesh>
     </group>
   );
 }

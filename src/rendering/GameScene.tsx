@@ -24,6 +24,7 @@ import { Outskirts } from './Outskirts';
 import { Landmarks } from './Landmarks';
 import { RoadActors } from './RoadActors';
 import { Transit } from './Transit';
+import { Farms } from './Farms';
 
 function Clock() {
   const frames = { n: 0 };
@@ -59,6 +60,7 @@ function SceneContents() {
       <Outskirts terrain={terrain} />
       <Landmarks terrain={terrain} />
       <Transit terrain={terrain} />
+      <Farms terrain={terrain} />
       <Traffic terrain={terrain} />
       <Pedestrians buildings={buildings} />
       <RoadActors buildings={buildings} />

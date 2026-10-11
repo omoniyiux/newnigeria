@@ -45,9 +45,10 @@ class Builder {
 const M = (x: number, y: number, z: number, sx = 1, sy = 1, sz = 1, rx = 0, rz = 0) =>
   new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, rz)), new THREE.Vector3(sx, sy, sz));
 
-const cap = (r: number, len: number) => new THREE.CapsuleGeometry(r, len, 3, 8);
-const sph = (r: number) => new THREE.SphereGeometry(r, 10, 8);
-const cyl = (rt: number, rb: number, h: number, seg = 10) => new THREE.CylinderGeometry(rt, rb, h, seg);
+// Low segment counts: figures are small on screen, so ~450 triangles per person is plenty.
+const cap = (r: number, len: number) => new THREE.CapsuleGeometry(r, len, 1, 5);
+const sph = (r: number) => new THREE.SphereGeometry(r, 7, 5);
+const cyl = (rt: number, rb: number, h: number, seg = 7) => new THREE.CylinderGeometry(rt, rb, h, seg, 1, false);
 
 const HAIR = 0x1a1410;
 const SHOE = 0x2a2420;
@@ -66,13 +67,13 @@ export function humanGeometry(outfit: Outfit, female: boolean): THREE.BufferGeom
   }
 
   // Lower garment.
-  if (outfit === 'buba') b.add(cyl(0.13 * s, 0.17 * s, hip - 0.04 * s, 12), M(0, (hip - 0.04 * s) / 2 + 0.05 * s, 0), 2, 0);
-  else if (outfit === 'agbada') b.add(cyl(0.16 * s, 0.25 * s, 0.62 * s, 12), M(0, 0.36 * s, 0), 1, 0);
+  if (outfit === 'buba') b.add(cyl(0.13 * s, 0.17 * s, hip - 0.04 * s, 8), M(0, (hip - 0.04 * s) / 2 + 0.05 * s, 0), 2, 0);
+  else if (outfit === 'agbada') b.add(cyl(0.16 * s, 0.25 * s, 0.62 * s, 8), M(0, 0.36 * s, 0), 1, 0);
   else b.add(cap(0.115 * s, 0.06 * s), M(0, hip, 0, 1.15, 1, 0.85), 2, 0);
 
   // Torso and shoulders.
   if (outfit === 'agbada') {
-    b.add(cyl(0.2 * s, 0.24 * s, 0.34 * s, 12), M(0, hip + 0.2 * s, 0, 1.25, 1, 0.8), 1, 0);
+    b.add(cyl(0.2 * s, 0.24 * s, 0.34 * s, 8), M(0, hip + 0.2 * s, 0, 1.25, 1, 0.8), 1, 0);
   } else {
     b.add(cap(0.115 * s, 0.17 * s), M(0, hip + 0.18 * s, 0, 1.2, 1, 0.78), outfit === 'agbero' ? 1 : 1, 0);
     if (female) b.add(sph(0.06 * s), M(0, hip + 0.24 * s, 0.06 * s, 1.6, 0.8, 0.8), 1, 0);
@@ -90,21 +91,20 @@ export function humanGeometry(outfit: Outfit, female: boolean): THREE.BufferGeom
   // Neck and head.
   b.add(cyl(0.035 * s, 0.04 * s, 0.07 * s, 8), M(0, shoulder + 0.03 * s, 0), 3, 0);
   b.add(sph(0.075 * s), M(0, shoulder + 0.13 * s, 0, 0.92, 1.12, 0.98), 3, 0);
-  b.add(sph(0.012 * s), M(0, shoulder + 0.12 * s, 0.075 * s), 3, 0);
-
+  
   // Hair and headwear.
   const top = shoulder + 0.13 * s;
   if (outfit === 'police') {
     b.add(cyl(0.085 * s, 0.08 * s, 0.05 * s, 12), M(0, top + 0.065 * s, 0), 0, 0, 0x111418);
     b.add(cyl(0.1 * s, 0.1 * s, 0.012 * s, 12), M(0, top + 0.04 * s, 0.02 * s), 0, 0, 0x111418);
   } else if (female && outfit === 'buba') {
-    b.add(new THREE.TorusGeometry(0.075 * s, 0.035 * s, 6, 12), M(0, top + 0.07 * s, 0, 1, 1, 1, Math.PI / 2 - 0.3), 1, 0);
-    b.add(new THREE.ConeGeometry(0.07 * s, 0.1 * s, 8), M(0.02 * s, top + 0.12 * s, -0.02 * s, 1.4, 1, 1, 0, -0.5), 1, 0);
+    b.add(new THREE.TorusGeometry(0.075 * s, 0.035 * s, 4, 8), M(0, top + 0.07 * s, 0, 1, 1, 1, Math.PI / 2 - 0.3), 1, 0);
+    b.add(new THREE.ConeGeometry(0.07 * s, 0.1 * s, 6), M(0.02 * s, top + 0.12 * s, -0.02 * s, 1.4, 1, 1, 0, -0.5), 1, 0);
   } else if (outfit === 'agbada' || outfit === 'agbero' || (!female && outfit === 'shirt')) {
     b.add(cyl(0.07 * s, 0.078 * s, 0.07 * s, 10), M(0, top + 0.07 * s, 0, 1, 1, 1, 0, outfit === 'agbada' ? -0.25 : 0), outfit === 'agbada' ? 1 : 2, 0);
   } else if (female) {
     b.add(sph(0.08 * s), M(0, top + 0.02 * s, -0.01 * s, 1, 0.9, 1), 0, 0, HAIR);
-    for (let k = -1; k <= 1; k++) b.add(cap(0.014 * s, 0.16 * s), M(k * 0.04 * s, top - 0.1 * s, -0.06 * s), 0, 0, HAIR);
+    b.add(new THREE.BoxGeometry(0.12 * s, 0.18 * s, 0.03 * s), M(0, top - 0.1 * s, -0.065 * s), 0, 0, HAIR);
   } else {
     b.add(sph(0.077 * s), M(0, top + 0.02 * s, -0.005 * s, 1, 0.75, 1), 0, 0, HAIR);
   }

@@ -38,7 +38,7 @@ export function Pedestrians({ buildings }: { buildings: Building[] }) {
         const mesh = new THREE.InstancedMesh(humanGeometry(o.outfit, o.female), idle ? idleMat : walkMat, n);
         setHumanColors(mesh, n, 101 + k * 7 + (idle ? 50 : 0));
         mesh.count = 0;
-        mesh.castShadow = true;
+        mesh.castShadow = false; // tiny figures: shadows cost more than they add
         mesh.frustumCulled = false;
         out.push(mesh);
       });
