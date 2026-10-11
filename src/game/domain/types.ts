@@ -110,6 +110,7 @@ export type ModifierTarget =
   | 'weeklyCost'
   | 'extortion'
   | 'harassment'
+  | 'foodPrice'
   | 'gridAvailability';
 
 /** A temporary effect, typically produced by an event or construction disruption. */
@@ -158,7 +159,7 @@ export interface DistrictState {
   youthProgramme: boolean;
 }
 
-export type FactionId = 'traders' | 'transport' | 'residents' | 'landlords' | 'police' | 'youth' | 'business' | 'waterside';
+export type FactionId = 'traders' | 'transport' | 'residents' | 'landlords' | 'police' | 'youth' | 'business' | 'waterside' | 'farmers';
 
 export type DemandStatus = 'offered' | 'active' | 'done' | 'failed' | 'declined' | 'expired';
 
@@ -379,6 +380,7 @@ export interface CityMetrics {
   businessHealth: number;
   extortion: number;
   harassment: number;
+  foodPrice: number;
 }
 
 export interface Metrics {

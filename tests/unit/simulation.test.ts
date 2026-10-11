@@ -479,3 +479,21 @@ describe('roads and private development', () => {
     expect(s.districts.isale.households.low + s.districts.isale.households.middle).toBeGreaterThan(before + 5);
   });
 });
+
+describe('food prices and farmers', () => {
+  it('starts inflated and falls when checkpoint extortion falls', () => {
+    const base = fresh();
+    expect(base.metrics.city.foodPrice).toBeGreaterThan(1.02);
+    const cleaner = structuredClone(base);
+    for (const d of Object.values(cleaner.districts)) d.harassment *= 0.5;
+    expect(computeMetrics(cleaner).city.foodPrice).toBeLessThan(base.metrics.city.foodPrice);
+  });
+
+  it('dearer food leaves low income households with less', () => {
+    const s = fresh();
+    const s2 = structuredClone(s);
+    s2.modifiers.push({ id: 'f', target: 'foodPrice', district: 'all', amount: 0.2, weeksLeft: 4, source: 'test' });
+    const m2 = computeMetrics(s2);
+    expect(m2.districts.ebute.disposable.low).toBeLessThan(s.metrics.districts.ebute.disposable.low);
+  });
+});

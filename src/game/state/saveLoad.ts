@@ -58,6 +58,7 @@ const MIGRATIONS: Record<number, (s: SaveGame) => SaveGame> = {
   2: (s) => {
     const st = s.state as GameState;
     st.citizens ??= initialCitizens();
+    st.factions = { ...DEFAULT_FACTIONS, ...st.factions };
     return { ...s, schemaVersion: 3, state: st };
   },
 };

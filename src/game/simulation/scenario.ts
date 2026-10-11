@@ -15,7 +15,7 @@ import { historyPoint, updateObjectives } from './tick';
 export const SCHEMA_VERSION = 3;
 export const GAME_VERSION = '0.3.0';
 
-export const DEFAULT_FACTIONS = { traders: 45, transport: 45, residents: 45, landlords: 55, police: 50, youth: 40, business: 50, waterside: 35 };
+export const DEFAULT_FACTIONS = { traders: 45, transport: 45, residents: 45, landlords: 55, police: 50, youth: 40, business: 50, waterside: 35, farmers: 40 };
 
 const EMPTY_LEDGER: Ledger = {
   taxRevenue: 0, businessLevy: 0, transfers: 0, fareRevenue: 0, operating: 0, maintenance: 0,

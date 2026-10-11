@@ -131,6 +131,22 @@ export function aggregateBuildings(buildings: Building[]): Record<DistrictId, Di
   return out;
 }
 
+/**
+ * Food price index (1.0 = normal). Produce reaches Lagos markets from farms on the outskirts by road;
+ * checkpoint "roger" on produce trucks, broken roads and fuel scarcity all add to what households pay.
+ */
+export function foodPriceIndex(state: GameState): number {
+  let har = 0, road = 0;
+  for (const id of DISTRICT_IDS) {
+    har += state.districts[id].harassment + modifierSum(state.modifiers, 'harassment', id);
+    road += state.districts[id].roadCondition;
+  }
+  har /= DISTRICT_IDS.length;
+  road /= DISTRICT_IDS.length;
+  const fuel = modifierSum(state.modifiers, 'fuelPrice', 'oja');
+  return clamp(1 + 0.32 * (har - 0.3) + 0.22 * (0.49 - road) + 0.18 * fuel + modifierSum(state.modifiers, 'foodPrice', 'oja'), 0.75, 1.6);
+}
+
 export function computeMetrics(state: GameState): Metrics {
   const B = BALANCE;
   const agg = aggregateBuildings(state.buildings);
@@ -149,6 +165,7 @@ export function computeMetrics(state: GameState): Metrics {
   }
   const jobRatio = totalLabour > 0 ? totalJobs / totalLabour : 1;
 
+  const food = foodPriceIndex(state);
   const districts = {} as Record<DistrictId, DistrictMetrics>;
   for (const id of DISTRICT_IDS) {
     const d = state.districts[id];
@@ -228,7 +245,10 @@ export function computeMetrics(state: GameState): Metrics {
       return (fare * (1 - pol.fareSubsidy * ts) * okada + B.carCost[g] * (1 - ts) * Math.sqrt(tti) * (1 + fuel * 0.5)) * levy;
     });
     const levy = pol.taxRate * B.taxableIncomeShare;
-    const disposable = byGroup((g) => income[g] * (1 - levy) - rent[g] - energyCost[g] - transportCost[g] - B.essentials[g]);
+    // Food is most of a low income household's essentials; it tracks the food price index.
+    const foodShare: ByGroup = { low: 0.7, middle: 0.55, high: 0.35 };
+    const essentials = byGroup((g) => B.essentials[g] * (1 + foodShare[g] * (food - 1)));
+    const disposable = byGroup((g) => income[g] * (1 - levy) - rent[g] - energyCost[g] - transportCost[g] - essentials[g]);
     const rentBurden = byGroup((g) => (income[g] > 0 ? rent[g] / income[g] : 1));
 
     // Services: own district capacity plus a share of neighbours' capacity.
@@ -361,5 +381,6 @@ function computeCity(state: GameState, districts: Record<DistrictId, DistrictMet
     businessHealth: safe(biz, hhTotal),
     extortion: safe(ext, hhTotal),
     harassment: safe(har, hhTotal),
+    foodPrice: foodPriceIndex(state),
   };
 }

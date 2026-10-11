@@ -57,6 +57,7 @@ export function TopBar() {
         {stat('Housing', `${pct(c.affordability)} affordable`, () => open('people', 'housing'), 'Households with a manageable rent burden.', 'home', '#b03a22', 'metric-housing')}
         {stat('Jobs', pct(c.employment), () => open('people', 'income'), 'Working-age adults in formal or informal work.', 'jobs', '#1d7a45', 'metric-jobs')}
         {stat('Services', `clinic ${pct(c.clinicAccess)} · school ${pct(c.schoolAccess)}`, () => open('services', 'services'), 'Access to clinics and schools.', 'services', '#14857a', 'metric-services')}
+        {stat('Food prices', `×${c.foodPrice.toFixed(2)}`, () => open('people'), 'Food price index (1.00 = normal). Checkpoint extortion on produce trucks, bad roads and fuel scarcity push it up.', 'coins', '#8a5a00', 'metric-food')}
         {stat('Safety', `${pct(1 - game.metrics.city.extortion)} free of extortion`, () => open('people'), 'How much of daily life is free of police and agbero extortion.', 'trust', '#7b3fa0', 'metric-safety')}
       </div>
     </>

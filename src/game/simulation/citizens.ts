@@ -94,6 +94,9 @@ export function processCitizens(state: GameState, rng: Rng) {
     if (rng.chance(0.05)) {
       add(1, m.clinicAccess < 0.55 ? 'Took a sick child to the clinic and waited six hours to be seen.' : 'Clinic visit for malaria: seen within the hour and given drugs.', 4000, m.clinicAccess < 0.55 ? -6 : 3);
     }
+    const food = state.metrics.city.foodPrice;
+    if (food > 1.04 && rng.chance((food - 1) * 2.2)) add(1.1, `Garri, rice and tomatoes went up again at the market. A paint bucket of garri now costs ${naira(Math.round(2200 * food / 50) * 50)}.`, 2500 * (food - 1) * 10, -4);
+    if (food < 0.99 && rng.chance(0.12)) add(1, 'Market prices came down: tomatoes are cheap this week and the soup pot is full.', -1500, 4);
     if (modifierSum(state.modifiers, 'fuelPrice', c.district) > 0 && rng.chance(0.4)) add(1.2, 'Queued three hours at the filling station. Black market sellers wanted double.', 5000, -6);
     if ((c.jobKind === 'driver' || c.jobKind === 'keke') && rng.chance(0.08)) add(0.6, 'A passenger insisted “I go give you change” and disappeared. Lost ₦500.', 500, -1);
     if ((c.jobKind === 'trader' || c.jobKind === 'stylist') && m.businessHealth > 0.62 && rng.chance(0.25)) add(1, 'Business was good: sold out before noon twice this week.', -8000, 6);

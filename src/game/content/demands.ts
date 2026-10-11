@@ -42,6 +42,7 @@ export const FACTIONS: Record<FactionId, { label: string; note: string }> = {
   youth: { label: 'Young people', note: 'Students, tech workers, artisans and job seekers.' },
   business: { label: 'Business community', note: 'Logistics firms, banks, estate developers and employers.' },
   waterside: { label: 'Waterside communities', note: 'Fishing families and traditional leaders on the lagoon.' },
+  farmers: { label: 'Farmers', note: 'Cooperatives on the Ikorodu road and the outskirts who feed the city.' },
 };
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -272,5 +273,29 @@ export const DEMANDS: DemandDef[] = [
     fail: { label: 'Another year of generators', effects: [{ type: 'trust', district: 'ebute', amount: -5 }] },
   },
 ];
+
+DEMANDS.push({
+  id: 'farm_to_market',
+  faction: 'farmers',
+  district: 'oja',
+  giver: { name: 'Baba Adewale Ogunleye', role: 'Chairman, Ikorodu road farmers cooperative', portrait: { skin: '#4a2e1e', outfit: '#8a6a45', accent: '#f2f0ea', head: 'fila', female: false, beard: true } },
+  title: 'Let our produce reach the market',
+  body:
+    'Our tomatoes and yams leave the farm fresh, but by the time the lorry passes ten checkpoints and pays “roger” at each one, the price has doubled and half the load is spoiled. Clean up the road into Oyingbo and Lagos families will eat cheaper.',
+  task: 'Bring the food price index down to 1.00 or below',
+  weeksToAccept: 10,
+  weeksToComplete: 52,
+  offerWhen: (s) => s.tick >= 12,
+  progress: (s) => {
+    const f = s.metrics.city.foodPrice;
+    return { value: Math.max(0, Math.min(1, (1.06 - f) / 0.06)), done: f <= 1.0, text: `Food price index ${f.toFixed(2)} (target 1.00)` };
+  },
+  rewards: [
+    { label: 'Cooperative supplies school feeding (+4 low income trust everywhere)', effects: [{ type: 'trust', district: 'all', group: 'low', amount: 4 }] },
+    { label: 'A bumper season: food 5% cheaper for a year', effects: [{ type: 'modifier', target: 'foodPrice', district: 'all', amount: -0.05, weeks: 52 }] },
+  ],
+  decline: { label: 'Farmers feel ignored', effects: [{ type: 'faction', faction: 'farmers', amount: -6 }] },
+  fail: { label: 'Food stays dear', effects: [{ type: 'trust', district: 'all', group: 'low', amount: -3 }] },
+});
 
 export const DEMAND_BY_ID: Record<string, DemandDef> = Object.fromEntries(DEMANDS.map((d) => [d.id, d]));
