@@ -67,11 +67,18 @@ npm run build      # typecheck + production bundle in dist/
 - **Lagosians.** Ten fictional residents whose weeks come from their district's simulated conditions: NEPA outages and generator fuel, estimated billing, agbero levies, checkpoint "roger", go-slow hours, two-years-upfront rent, floods, owambes, phone snatching, clinic queues, fuel queues, jobs won and lost, and okada impoundment. They appear in the People panel and as street-news alerts.
 - **Look inside.** An interior 3D view for homes, clinics, schools, shops and bars, offices and police stations. Light, fans, generators, queues, class sizes, customers and staff all follow the simulation.
 - **Illustrated icons** on the toolbar.
+- **Tropico-style visual pass:**
+  - Lighting and colour: soft shadows, gentle bloom, warm grade with aerial haze, sun-faded roof colours, warm dusty roads and pavements.
+  - Coast and terrain: rocky sea cliffs with strata and boulders along the outer coast, wider white beaches, brighter shallow water.
+  - Vista opening camera, more street trees, and grass and flowers in lots.
+- **Roads no longer look cut:** dead-end stubs are pruned, outer roads are draped densely over the hills, and bridge decks are continuous. Bridges, rail and island streets keep a clear corridor, so nothing is built on them.
+- **Farmland and farmers.** 17 farms on the outskirts, with maize, cassava, yam mounds, plantain and tilled fields, thatched farmsteads with produce stores, and farmers hoeing and walking the rows.
+- **Food price index.** Driven by checkpoint extortion on produce trucks, road condition and fuel scarcity, it feeds every household's essentials. Includes a farmers' cooperative request and a farmers faction. Save migration now fills in new factions.
 - **Save schema 3**, with v1→v2→v3 migrations.
 
 ## Tests (actual results on 2026-10-11)
 - `npx tsc -p tsconfig.json --noEmit` passes with no errors.
-- `npm test` passes **42/42** unit tests (now also residents, schema 2→3 migration, road building and new homes), covering budget identity and invariants, power and mobility monotonicity, project lifecycle and prerequisites, events, demands, extortion policies, save round-trip, schema migration, corrupt and newer saves, and a full 208-week run with no NaNs.
+- `npm test` passes **44/44** unit tests (now also residents, schema 2→3 migration, road building and new homes), covering budget identity and invariants, power and mobility monotonicity, project lifecycle and prerequisites, events, demands, extortion policies, save round-trip, schema migration, corrupt and newer saves, and a full 208-week run with no NaNs.
 - `npm run smoke` passes **6/6** Playwright tests in Chrome: boot and render, time controls, inspector, build and placement, save/load, events and demands.
 - `npm run build` succeeds (about 1.5 MB JS, 431 kB gzipped).
 

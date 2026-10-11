@@ -36,6 +36,8 @@ export function buildingColors(b: Building, out: { wall: THREE.Color; roof: THRE
   out.roof.setHex(roofs[Math.floor(b.colorSeed / 7) % roofs.length]);
   // Neglect shows as grime and faded paint.
   out.wall.lerp(tmp.setHex(0xd8cfc0), 0.18);
+  // Sun-faded roofing: pure paint colours weather towards dusty terracotta and grey.
+  out.roof.lerp(tmp.setHex(0x9a8270), 0.22);
   const wear = Math.max(0, 0.75 - b.condition) * 0.55;
   out.wall.lerp(grime, wear);
   out.roof.lerp(tmp.setHex(0x5b4a3c), wear * 0.6);

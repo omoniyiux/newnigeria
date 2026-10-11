@@ -62,7 +62,7 @@ function railGeometry(path: THREE.Vector3[]): THREE.BufferGeometry {
       g.box(-6, y - 0.9, -2, 6, y + 0.3, 20, 0xd9d4ca);
       for (const zz of [0, 6, 12, 18]) for (const xx of [-5.5, 5.5]) g.cbox(xx, y - DECK, zz, 0.6, DECK + 4.4, 0.6, 0xe8e2d6);
       g.box(-6.5, y + 4, -2.5, 6.5, y + 4.6, 20.5, 0xc8372d);
-      g.box(-6.6, y + 4.1, -2.6, 6.6, y + 4.4, 20.6, 0x1f8a55);
+      g.box(-6.6, y + 4.1, -2.6, 6.6, y + 4.4, 20.6, 0x8a9a92);
       g.box(-4, y - DECK, 20, 4, y + 0.3, 24, 0xe8e2d6);
       g.with(0, y + 1.2, 24.05, 0, () => g.quad([-3, 0, 0], [3, 0, 0], [3, 1.4, 0], [-3, 1.4, 0], 0xffffff, PART.sign, civicSignUV('rail')));
     });
@@ -74,7 +74,7 @@ function railGeometry(path: THREE.Vector3[]): THREE.BufferGeometry {
     g.box(RAIL_X - 4.6, y - 0.2, z - 12, RAIL_X - 2.1, y + 0.4, z + 12, 0xd9d4ca);
     g.box(RAIL_X + 2.1, y - 0.2, z - 12, RAIL_X + 4.6, y + 0.4, z + 12, 0xd9d4ca);
     for (const zz of [-10, -3.5, 3.5, 10]) for (const xx of [-4.2, 4.2]) g.cbox(RAIL_X + xx, y + 0.4, z + zz, 0.25, 3.2, 0.25, 0xf2f0ea);
-    g.box(RAIL_X - 5, y + 3.6, z - 12.5, RAIL_X + 5, y + 4.0, z + 12.5, 0x1f8a55);
+    g.box(RAIL_X - 5, y + 3.6, z - 12.5, RAIL_X + 5, y + 4.0, z + 12.5, 0x8a9a92);
     g.box(RAIL_X - 5.05, y + 3.7, z - 12.55, RAIL_X + 5.05, y + 3.95, z + 12.55, 0xc8372d);
     // Stair tower down to the street.
     g.box(RAIL_X + 4.6, GROUND_Y, z + 8, RAIL_X + 7, y + 0.4, z + 12, 0xe8e2d6);

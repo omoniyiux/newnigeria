@@ -6,7 +6,7 @@ import { CELL, GRID, GROUND_Y, HALF, cellAt, cellCenter, districtAt, isRoad } fr
 import { AIRPORT, onIslands, type TerrainData } from '../game/world/terrain';
 import { Rng } from '../game/simulation/rng';
 import { createNoise2D } from '../game/world/noise';
-import { Geo, PART } from './geo';
+import { Geo, PART, h01 } from './geo';
 import { corridorDistance } from './corridors';
 import { inFarm } from './Farms';
 import { makeFoliageMaterial } from './materials';
@@ -201,6 +201,16 @@ export function Vegetation({ terrain, buildings, grid }: { terrain: TerrainData;
         b.kind === 'faceMe' || b.kind === 'mixedUse' || b.kind === 'apartment' ? (b.colorSeed % 3 === 0 ? 1 : 0) :
         def.category === 'civic' || def.category === 'community' ? 2 : b.kind === 'vacant' ? 3 : b.kind === 'affordableHousing' ? 3 :
         def.category === 'industrial' ? 1 : 0;
+      const [bcx, bcz] = buildingCenter(b);
+      // Grass, weeds and flowers at the edges of most lots.
+      if (def.category !== 'industrial' && b.kind !== 'market' && b.kind !== 'motorPark') {
+        for (let t = 0; t < 3; t++) {
+          const ox = (h01(b.colorSeed + t * 7) - 0.5) * (b.w * CELL - 1.5);
+          const oz = (h01(b.colorSeed * 3 + t * 11) - 0.5) * (b.d * CELL - 1.5);
+          if (Math.abs(ox) < b.w * CELL * 0.3 && Math.abs(oz) < b.d * CELL * 0.3) continue;
+          add('tuft', bcx + ox, GROUND_Y, bcz + oz, 1.2);
+        }
+      }
       if (!want) continue;
       const [cx, cz] = buildingCenter(b);
       const [lw, ld] = localSize(b);
@@ -228,7 +238,7 @@ export function Vegetation({ terrain, buildings, grid }: { terrain: TerrainData;
           if (i > 30) add('palm', cx - 2.6, GROUND_Y, cz + 2.4, 0.8);
         }
         const dId = districtAt(i, j);
-        if (k === 'road' && dId !== 'estate' && dId !== 'oja' && (i * 7 + j * 3) % 3 === 0) {
+        if (k === 'road' && dId !== 'estate' && (i * 7 + j * 3) % 2 === 0) {
           if (!isRoad(cellAt(grid, i, j + 1))) add(dId === 'ebute' ? 'palm' : 'tree2', cx + 1.2, GROUND_Y + 0.16, cz + CELL / 2 - 0.5, 0.55);
           else if (!isRoad(cellAt(grid, i + 1, j))) add('tree', cx + CELL / 2 - 0.5, GROUND_Y + 0.16, cz - 1.2, 0.55);
         }
