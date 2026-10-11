@@ -73,6 +73,21 @@ export class Geo {
     }
   }
 
+  /** Triangle with explicit per-vertex normals and colours (smooth shading). */
+  triSmooth(pts: V3[], normals: V3[], colors: number[], part: number) {
+    for (let k = 0; k < 3; k++) {
+      const p = this.tp(pts[k]);
+      const c = Math.cos(this.t.r), s = Math.sin(this.t.r);
+      const n = normals[k];
+      this.pos.push(p[0], p[1], p[2]);
+      this.nor.push(n[0] * c + n[2] * s, n[1], -n[0] * s + n[2] * c);
+      const col = lin(colors[k]);
+      this.col.push(col.r, col.g, col.b);
+      this.uv.push(WHITE_UV[0] + 0.002, WHITE_UV[1] - 0.002);
+      this.part.push(part);
+    }
+  }
+
   /** Quad from four corners in CCW order seen from outside. */
   quad(a: V3, b: V3, c: V3, d: V3, color: number, part: number = PART.fixed, uvRect?: UVRect) {
     if (uvRect) {

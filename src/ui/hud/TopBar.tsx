@@ -10,11 +10,11 @@ function Metric({ icon, color, label, value, sub, subCls, onClick, title }: { ic
         <Icon name={icon} size={16} color={color} />
       </span>
       <span style={{ minWidth: 0 }}>
-        <div className="lbl">{label}</div>
-        <div className="val num">
-          {value}
-          {sub && <span className={`sub ${subCls ?? ''}`}>{sub}</span>}
+        <div className="lbl">
+          {label}
+          {sub && <span className={`sub num ${subCls ?? ''}`}>{sub}</span>}
         </div>
+        <div className="val num">{value}</div>
       </span>
     </button>
   );

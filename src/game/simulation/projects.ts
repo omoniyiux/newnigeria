@@ -84,7 +84,7 @@ export function validatePlacement(state: GameState, def: ProjectDef, i: number, 
     check(i + w, y);
   }
   if (!touchesRoad) errors.push('The site needs road access.');
-  if (def.requiresArterial && !touchesArterial) errors.push('Bus stops must sit beside a main road (Lagoon Road, Herbert Ọ̀ṣọ́ Way or Unity Avenue).');
+  if (def.requiresArterial && !touchesArterial) errors.push('Bus stops must sit beside a main road (Herbert Macaulay Way, Ikorodu Road or Murtala Muhammed Way).');
   if (def.allowedDistricts && !def.allowedDistricts.includes(district)) errors.push('Not available in this district.');
   return errors;
 }

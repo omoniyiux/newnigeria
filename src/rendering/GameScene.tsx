@@ -20,6 +20,7 @@ import { Weather } from './Weather';
 import { PostFX } from './PostFX';
 import { StreetProps } from './StreetProps';
 import { LabelProjector } from './LabelProjector';
+import { Outskirts } from './Outskirts';
 
 function Clock() {
   const frames = { n: 0 };
@@ -52,6 +53,7 @@ function SceneContents() {
       <BuildingsView layer={layer} />
       <Vegetation terrain={terrain} buildings={buildings} grid={grid} />
       <Scenery terrain={terrain} />
+      <Outskirts terrain={terrain} />
       <Traffic terrain={terrain} />
       <Pedestrians buildings={buildings} />
       <Construction />

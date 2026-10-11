@@ -2,12 +2,12 @@ import * as THREE from 'three';
 
 /** Camera rig state shared with UI (focus buttons, minimap). Mutated in place. */
 export const cameraState = {
-  target: new THREE.Vector3(30, 0, 30),
-  goal: new THREE.Vector3(30, 0, 30),
-  distance: 210,
-  goalDistance: 210,
-  yaw: Math.PI * 0.22,
-  goalYaw: Math.PI * 0.22,
+  target: new THREE.Vector3(40, 0, 20),
+  goal: new THREE.Vector3(40, 0, 20),
+  distance: 250,
+  goalDistance: 250,
+  yaw: -0.75,
+  goalYaw: -0.75,
   tilt: 0,
 };
 

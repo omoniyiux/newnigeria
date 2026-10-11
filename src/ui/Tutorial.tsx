@@ -15,7 +15,7 @@ interface Step {
 const STEPS: Step[] = [
   {
     title: 'You have inherited a working, imperfect city',
-    body: 'Ebute Ayọ̀, Ọjà Tuntun and four other districts already have homes, markets, roads and services. Nothing here is a blank slate. Your job is to find what is failing and fix it within a budget.',
+    body: 'Makoko, Oshodi, Yaba, Surulere, Apapa and Lekki Phase 1 already have homes, markets, roads and services. Nothing here is a blank slate. Your job is to find what is failing and fix it within a budget.',
   },
   {
     title: 'Find the weakest power supply',
@@ -25,7 +25,7 @@ const STEPS: Step[] = [
   },
   {
     title: 'Inspect the cause',
-    body: 'Click the transformer in Ebute Ayọ̀. The inspector shows why supply is short: demand, network condition and the national grid.',
+    body: 'Click the transformer in Makoko. The inspector shows why supply is short: demand, network condition and the national grid.',
     done: (s) => s.selection?.type === 'building' && s.game!.buildings.find((b) => b.id === (s.selection as { id: string }).id)?.kind === 'transformer',
     action: {
       label: 'Show me',

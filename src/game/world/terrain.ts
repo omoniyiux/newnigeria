@@ -105,8 +105,11 @@ export function buildTerrain(grid: string, seed = 7): TerrainData {
     const dCity = Math.max(Math.abs(x) - HALF, Math.abs(z) - HALF, 0);
     const ramp = smooth(30, 260, dCity);
     const ridge = 1 - Math.abs(noise(x * 0.004 + 11, z * 0.004 - 3));
-    const h = (fbm(x * 0.0045, z * 0.0045, 5) * 0.5 + 0.5) * 26 + ridge * ridge * 22;
-    return h * ramp;
+    const base = (fbm(x * 0.0045, z * 0.0045, 5) * 0.5 + 0.5) * 26 + ridge * ridge * 22;
+    // Escarpments: abrupt steps give rocky outcrops and cliffs.
+    const step = noise(x * 0.006 - 9, z * 0.006 + 4) * 0.5 + 0.5;
+    const cliff = smooth(0.56, 0.6, step) * 11 + smooth(0.72, 0.75, step) * 8;
+    return (base + cliff) * ramp;
   };
 
   const heights = new Float32Array(N * N);

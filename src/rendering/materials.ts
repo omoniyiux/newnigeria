@@ -27,7 +27,8 @@ attribute vec2 iMisc;
 varying float vPart;
 varying vec4 vFx;
 varying float vSel;
-varying float vCutDelta;`,
+varying float vCutDelta;
+varying vec3 vLocal;`,
       )
       .replace(
         '#include <color_vertex>',
@@ -36,6 +37,7 @@ vPart = aPart;
 vFx = iFx;
 vSel = iMisc.x;
 vCutDelta = position.y - iMisc.y;
+vLocal = position;
 if (aPart > 0.5 && aPart < 1.5) vColor.rgb *= iWall;
 else if (aPart > 1.5 && aPart < 2.5) vColor.rgb *= iRoof;`,
       );
@@ -47,14 +49,31 @@ uniform float uTime;
 varying float vPart;
 varying vec4 vFx;
 varying float vSel;
-varying float vCutDelta;`,
+varying float vCutDelta;
+varying vec3 vLocal;`,
       )
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
 if (vCutDelta > 0.0) discard;`)
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+// Contact darkening near the ground and gentle weathering bands.
+float baseAO = mix(0.66, 1.0, smoothstep(0.0, 2.2, vLocal.y));
+diffuseColor.rgb *= baseAO;
+if (vPart > 1.5 && vPart < 2.5) {
+  // Corrugated roofing sheets.
+  float rib = sin((vLocal.x + vLocal.z * 0.02) * 9.0);
+  diffuseColor.rgb *= 0.9 + 0.1 * rib;
+}
+if (vPart > 0.5 && vPart < 1.5) {
+  float streak = sin(vLocal.x * 3.1 + vLocal.z * 2.3) * sin(vLocal.y * 0.7);
+  diffuseColor.rgb *= 0.96 + 0.04 * streak;
+}`,
+      )
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-if (vPart > 2.5 && vPart < 3.5) roughnessFactor = 0.14;`)
+if (vPart > 2.5 && vPart < 3.5) roughnessFactor = 0.22;`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
-if (vPart > 2.5 && vPart < 3.5) metalnessFactor = 0.6;`)
+if (vPart > 2.5 && vPart < 3.5) metalnessFactor = 0.35;`)
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
@@ -68,7 +87,7 @@ outgoingLight = mix(outgoingLight, vFx.rgb * (0.35 + 1.1 * ovLum), vFx.a);
 #include <opaque_fragment>`,
       );
   };
-  m.customProgramCacheKey = () => 'building-v1';
+  m.customProgramCacheKey = () => 'building-v2';
   return m;
 }
 

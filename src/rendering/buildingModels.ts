@@ -48,9 +48,11 @@ const GOODS = [0xc9302c, 0xe8a33a, 0x5c8a2e, 0x7a5233, 0xf2d24a, 0xa83a7a, 0x3a7
 
 type Builder = (g: Geo, lw: number, ld: number, v: number) => void;
 
-function ground(g: Geo, lw: number, ld: number, color: number, y = 0.05) {
+/** Paved lot surface. Most lots leave the textured terrain (grass and earth) visible instead. */
+function pave(g: Geo, lw: number, ld: number, color: number, y = 0.05) {
   g.box(-lw / 2 + 0.05, 0, -ld / 2 + 0.05, lw / 2 - 0.05, y, ld / 2 - 0.05, color, PART.fixed);
 }
+function ground(_g: Geo, _lw: number, _ld: number, _color: number, _y = 0.05) {}
 
 function compoundWall(g: Geo, lw: number, ld: number, h: number, color = 0xd9d1c1, gate = C.metalDoor, inset = 0.25, gateW = 2.2) {
   const x0 = -lw / 2 + inset, x1 = lw / 2 - inset, z0 = -ld / 2 + inset, z1 = ld / 2 - inset, t = 0.18;
@@ -430,7 +432,7 @@ const bank: Builder = (g, lw, ld, v) => {
 };
 
 const petrol: Builder = (g, lw, ld) => {
-  ground(g, lw, ld, 0x8e8b86);
+  pave(g, lw, ld, 0x8e8b86);
   const cx0 = -4.6, cx1 = 3.0, cz0 = -1.0, cz1 = 2.6;
   for (const x of [cx0 + 0.5, cx1 - 0.5]) for (const z of [cz0 + 0.5, cz1 - 0.5]) g.cbox(x, 0, z, 0.3, 3.3, 0.3, C.white);
   g.box(cx0, 3.3, cz0, cx1, 3.75, cz1, C.white);
@@ -452,7 +454,7 @@ const petrol: Builder = (g, lw, ld) => {
 // ---------------------------------------------------------------- market & industry
 
 const market: Builder = (g, lw, ld) => {
-  ground(g, lw, ld, 0xa08a6c);
+  pave(g, lw, ld, 0xa08a6c);
   // aisles
   for (let k = 0; k < 4; k++) g.box(-lw / 2 + 1, 0.05, -ld / 2 + 3 + k * 6.5, lw / 2 - 1, 0.07, -ld / 2 + 4.2 + k * 6.5, 0x8d7f6c);
   // Central covered hall
@@ -728,7 +730,7 @@ function pole(g: Geo, x: number, z: number, h: number) {
 }
 
 const transformer: Builder = (g, lw, ld) => {
-  ground(g, lw, ld, 0x8d8a83);
+  pave(g, lw, ld, 0x8d8a83);
   g.box(-2.6, 0.05, -2.6, 2.6, 0.09, 2.2, 0x9e9a92);
   fence(g, lw, ld, 2.0, 0.8);
   transformerUnit(g, -0.8, -0.6);
@@ -740,7 +742,7 @@ const transformer: Builder = (g, lw, ld) => {
 };
 
 const substation: Builder = (g, lw, ld) => {
-  ground(g, lw, ld, 0x8d8a83);
+  pave(g, lw, ld, 0x8d8a83);
   fence(g, lw, ld, 2.4, 0.5);
   for (let k = 0; k < 3; k++) transformerUnit(g, -4 + k * 4, -2.5, 1.2);
   for (const x of [-5.5, 0, 5.5]) {
@@ -773,7 +775,7 @@ const solarGrid: Builder = (g, lw, ld) => {
 };
 
 const busStop: Builder = (g, lw, ld) => {
-  ground(g, lw, ld, C.paving);
+  pave(g, lw, ld, C.paving);
   const z = ld / 2 - 1.6;
   for (const x of [-2.1, 2.1]) for (const dz of [-0.7, 0.7]) g.cbox(x, 0, z + dz, 0.14, 2.5, 0.14, 0x3a3f45);
   g.box(-2.6, 2.5, z - 1.0, 2.6, 2.7, z + 1.1, 0x1d5fb0);
@@ -786,7 +788,7 @@ const busStop: Builder = (g, lw, ld) => {
 };
 
 const motorPark: Builder = (g, lw, ld) => {
-  ground(g, lw, ld, 0x4a4a4c, 0.06);
+  pave(g, lw, ld, 0x4a4a4c, 0.06);
   for (let k = 0; k < 7; k++) g.box(-lw / 2 + 2 + k * 2.6, 0.06, -1.5, -lw / 2 + 2.12 + k * 2.6, 0.08, 1.8, 0xe8e8e8);
   g.leanTo(-lw / 2 + 0.5, -ld / 2 + 0.5, lw / 2 - 0.5, -ld / 2 + 3.6, 3.0, 2.6, 0x9aa0a6, PART.fixed);
   for (let k = 0; k <= 6; k++) g.cbox(-lw / 2 + 0.7 + k * ((lw - 1.4) / 6), 0, -ld / 2 + 3.4, 0.14, 2.6, 0.14, C.steel);

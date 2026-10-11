@@ -184,7 +184,7 @@ export const BUILDINGS: Record<BuildingKind, BuildingDef> = {
     kind: 'substation', label: 'Injection substation', category: 'utility', footprint: [2, 2],
     housing: 0, groupMix: NONE, jobs: 12, informal: false, service: 'none', opCost: 0,
     jurisdiction: 'partnership', variants: 1,
-    description: 'Feeds the district from the regional grid, operated by Lagoon Electric (a fictional distribution company).',
+    description: 'Feeds the district from the regional grid, operated by the electricity distribution company (DisCo).',
   },
   solarGrid: {
     kind: 'solarGrid', label: 'Solar mini-grid', category: 'utility', footprint: [2, 2],

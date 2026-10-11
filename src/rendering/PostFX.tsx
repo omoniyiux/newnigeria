@@ -38,8 +38,9 @@ void main(){
   }
   vec3 col = c.rgb;
   float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
-  col = mix(vec3(l), col, 1.14);
-  col *= vec3(1.03, 1.0, 0.96);
+  col = mix(vec3(l), col, 1.1);
+  col = (col - 0.5) * 1.06 + 0.5;
+  col *= vec3(1.05, 1.01, 0.93);
   vec2 d = vUv - 0.5;
   col *= 1.0 - dot(d, d) * 0.55;
   gl_FragColor = vec4(col, c.a);

@@ -36,11 +36,11 @@ export interface DistrictDef {
 export const DISTRICTS: Record<DistrictId, DistrictDef> = {
   isale: {
     id: 'isale',
-    name: 'Ìsàlẹ̀ Gbede',
+    name: 'Surulere',
     archetype: 'established',
     tagline: 'Established residential',
     description:
-      'Older family compounds, duplexes and churches. Steady but ageing services and a strong landlord association.',
+      'Old family compounds, duplexes, churches and mosques around Bode Thomas and Ojuelegba. Steady but ageing services and a powerful landlords association.',
     rect: [0, 0, 16, 24],
     streetSpacing: 5,
     streetOffset: 2,
@@ -69,11 +69,11 @@ export const DISTRICTS: Record<DistrictId, DistrictDef> = {
   },
   iwaju: {
     id: 'iwaju',
-    name: 'Iwájú Central',
+    name: 'Yaba',
     archetype: 'mixedUse',
     tagline: 'High-density mixed use',
     description:
-      'Walk-up apartments over shops, offices, the local government secretariat and the busiest junctions in the district.',
+      'Walk-up flats over shops, tech start-ups near Herbert Macaulay Way, the LCDA secretariat and the busiest junctions on the mainland.',
     rect: [17, 0, 32, 24],
     streetSpacing: 4,
     streetOffset: 1,
@@ -102,11 +102,11 @@ export const DISTRICTS: Record<DistrictId, DistrictDef> = {
   },
   estate: {
     id: 'estate',
-    name: 'Lagoon View Estate',
+    name: 'Lekki Phase 1',
     archetype: 'planned',
     tagline: 'Newer planned development',
     description:
-      'Gated estates and new towers with private generators and lawns. Residents pay high rents and expect reliable services.',
+      'Gated estates and new towers with private generators. Residents pay some of the highest rents in Nigeria and expect services to work.',
     rect: [33, 0, 48, 24],
     streetSpacing: 6,
     streetOffset: 3,
@@ -133,11 +133,11 @@ export const DISTRICTS: Record<DistrictId, DistrictDef> = {
   },
   ironworks: {
     id: 'ironworks',
-    name: 'Ironworks Edge',
+    name: 'Apapa',
     archetype: 'industrial',
     tagline: 'Transport and industrial edge',
     description:
-      'Warehouses, the substation, a bus depot and the container quay. Heavy trucks share narrow roads with commuters.',
+      'Warehouses, the substation, tank farms and the container quay. Trailers queue for days on narrow roads beside commuters.',
     rect: [0, 25, 16, 48],
     streetSpacing: 6,
     streetOffset: 3,
@@ -166,11 +166,11 @@ export const DISTRICTS: Record<DistrictId, DistrictDef> = {
   },
   oja: {
     id: 'oja',
-    name: 'Ọjà Tuntun',
+    name: 'Oshodi',
     archetype: 'market',
     tagline: 'Market and commercial zone',
     description:
-      'The big market, rows of shops, kiosks and the motor park. Thousands of traders depend on power, drainage and footfall.',
+      'The big market, shop rows, kiosks and the motor park where agberos collect levies. Thousands of traders depend on power, drainage and footfall.',
     rect: [17, 25, 32, 48],
     streetSpacing: 4,
     streetOffset: 2,
@@ -198,11 +198,11 @@ export const DISTRICTS: Record<DistrictId, DistrictDef> = {
   },
   ebute: {
     id: 'ebute',
-    name: 'Ebute Ayọ̀',
+    name: 'Makoko',
     archetype: 'underserved',
     tagline: 'Underserved waterside community',
     description:
-      'A close-knit waterside community of fishers, artisans and traders. Strong community ties, weak drainage, a single health post and no school of its own.',
+      'A close-knit waterside fishing community on the lagoon edge, much of it on stilts. Strong community ties, weak drainage, one health post, no public school and constant eviction fears.',
     rect: [33, 25, 48, 48],
     streetSpacing: 3,
     streetOffset: 1,

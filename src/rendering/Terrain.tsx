@@ -3,27 +3,60 @@ import * as THREE from 'three';
 import { HALF } from '../game/world/grid';
 import { createNoise2D } from '../game/world/noise';
 import { WORLD, type TerrainData } from '../game/world/terrain';
+import { groundTextures } from './textures';
 
-const SEGS = 400;
+const SEGS = 420;
+
+/** Terrain with world-space texture splatting: grass, rock, sand and laterite earth. */
+function makeTerrainMaterial() {
+  const tex = groundTextures();
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.97, metalness: 0 });
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.tGrass = { value: tex.grass };
+    shader.uniforms.tRock = { value: tex.rock };
+    shader.uniforms.tSand = { value: tex.sand };
+    shader.uniforms.tDirt = { value: tex.dirt };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>
+attribute vec4 aMix;
+varying vec4 vMix;
+varying vec2 vWxz;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+vMix = aMix;
+vWxz = (modelMatrix * vec4(position, 1.0)).xz;`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+uniform sampler2D tGrass;
+uniform sampler2D tRock;
+uniform sampler2D tSand;
+uniform sampler2D tDirt;
+varying vec4 vMix;
+varying vec2 vWxz;`)
+      .replace('#include <map_fragment>', `
+vec2 tuv = vWxz / 14.0;
+vec2 tuv2 = vWxz / 61.0;
+vec3 g = texture2D(tGrass, tuv).rgb * 0.6 + texture2D(tGrass, tuv2).rgb * 0.4;
+vec3 r = texture2D(tRock, tuv * 0.8).rgb;
+vec3 s = texture2D(tSand, tuv).rgb;
+vec3 d = texture2D(tDirt, tuv).rgb;
+vec4 w = vMix / max(0.001, vMix.x + vMix.y + vMix.z + vMix.w);
+vec3 splat = g * w.x + r * w.y + s * w.z + d * w.w;
+diffuseColor.rgb *= splat * 1.12;`);
+  };
+  m.customProgramCacheKey = () => 'terrain-v2';
+  return m;
+}
 
 export function Terrain({ terrain }: { terrain: TerrainData }) {
+  const material = useMemo(() => makeTerrainMaterial(), []);
   const geometry = useMemo(() => {
     const g = new THREE.PlaneGeometry(WORLD, WORLD, SEGS, SEGS);
     g.rotateX(-Math.PI / 2);
     const pos = g.getAttribute('position') as THREE.BufferAttribute;
     const colors = new Float32Array(pos.count * 3);
+    const mix = new Float32Array(pos.count * 4);
     const { noise } = createNoise2D(99);
     const c = new THREE.Color();
-    const sand = new THREE.Color(0xe2cf9c);
-    const wetSand = new THREE.Color(0xb59e70);
-    const seabed = new THREE.Color(0x9c8a62);
-    const deep = new THREE.Color(0x5d5a48);
-    const grassA = new THREE.Color(0x6e9a3c);
-    const grassB = new THREE.Color(0x8aae4c);
-    const forest = new THREE.Color(0x3f6b2a);
-    const rock = new THREE.Color(0x8b8470);
-    const laterite = new THREE.Color(0x9c7552);
-    const tmp = new THREE.Color();
     for (let k = 0; k < pos.count; k++) {
       const x = pos.getX(k);
       const z = pos.getZ(k);
@@ -32,36 +65,41 @@ export function Terrain({ terrain }: { terrain: TerrainData }) {
       const s = terrain.sdfAt(x, z);
       const inCity = Math.abs(x) < HALF + 2 && Math.abs(z) < HALF + 2;
       const n = noise(x * 0.02, z * 0.02) * 0.5 + 0.5;
-      const n2 = noise(x * 0.08 + 7, z * 0.08) * 0.5 + 0.5;
+      const n2 = noise(x * 0.07 + 7, z * 0.07) * 0.5 + 0.5;
+      const dx = terrain.sample(x + 2, z) - terrain.sample(x - 2, z);
+      const dz = terrain.sample(x, z + 2) - terrain.sample(x, z - 2);
+      const slope = Math.hypot(dx, dz) / 4;
+      let wg = 1, wr = 0, ws = 0, wd = 0;
+      c.setRGB(1, 1, 1);
       if (s <= 0) {
-        c.copy(wetSand).lerp(seabed, Math.min(1, -s / 20)).lerp(deep, Math.min(1, Math.max(0, (-h - 3) / 8)));
+        wg = 0; ws = 1;
+        c.setRGB(0.82, 0.78, 0.7).lerp(new THREE.Color(0.45, 0.45, 0.4), Math.min(1, -h / 8));
       } else if (inCity) {
-        c.copy(laterite).lerp(grassA, n * 0.4);
-      } else if (s < 14 && h < 1.6) {
-        c.copy(sand).lerp(wetSand, Math.max(0, 1 - s / 4));
+        const makoko = x > 60 && z > 20;
+        wd = makoko ? 0.7 : 0.12 + n2 * 0.25;
+        wg = 1 - wd;
+        c.setRGB(0.92 + n * 0.1, 0.94 + n * 0.08, 0.86);
+      } else if (s < 13 && h < 1.6) {
+        wg = 0; ws = 1;
       } else {
-        c.copy(grassA).lerp(grassB, n2 * 0.6);
-        const forestT = Math.min(1, Math.max(0, (h - 3) / 14)) * (0.5 + 0.5 * n);
-        c.lerp(forest, forestT);
-        // steep slopes read as rock
-        const dx = terrain.sample(x + 3, z) - terrain.sample(x - 3, z);
-        const dz = terrain.sample(x, z + 3) - terrain.sample(x, z - 3);
-        const slope = Math.hypot(dx, dz) / 6;
-        if (slope > 0.55) c.lerp(rock, Math.min(1, (slope - 0.55) * 2));
-        if (s < 22) c.lerp(tmp.copy(sand), Math.max(0, 1 - (s - 14) / 8) * 0.6);
+        wd = n2 > 0.72 ? (n2 - 0.72) * 3 : 0;
+        if (s < 22) ws = Math.max(0, 1 - (s - 13) / 9) * 0.8;
+        wr = Math.min(1, Math.max(0, (slope - 0.45) * 2.2));
+        // Macro patches: dry yellow grass, lush dark grass.
+        const dry = Math.max(0, noise(x * 0.006 + 40, z * 0.006) * 0.5 + 0.5 - 0.45);
+        c.setRGB(0.9 + n * 0.12 + dry * 0.35, 0.95 + n * 0.08 + dry * 0.15, 0.85 - dry * 0.3);
+        if (h > 12) c.multiplyScalar(0.92);
       }
       colors[k * 3] = c.r;
       colors[k * 3 + 1] = c.g;
       colors[k * 3 + 2] = c.b;
+      mix.set([wg, wr, ws, wd], k * 4);
     }
     g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    g.setAttribute('aMix', new THREE.BufferAttribute(mix, 4));
     g.computeVertexNormals();
     return g;
   }, [terrain]);
 
-  return (
-    <mesh geometry={geometry} receiveShadow>
-      <meshStandardMaterial vertexColors roughness={0.96} metalness={0} />
-    </mesh>
-  );
+  return <mesh geometry={geometry} material={material} receiveShadow />;
 }

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
 import { cameraState } from './cameraState';
 
-export const SUN_DIR = new THREE.Vector3(0.55, 0.62, 0.42).normalize();
+export const SUN_DIR = new THREE.Vector3(-0.68, 0.56, 0.3).normalize();
 const FOG_DAY = new THREE.Color(0xc6dde3);
 const FOG_RAIN = new THREE.Color(0x8e9ca3);
 
@@ -41,7 +41,8 @@ export function Environment({ rain, shadowSize }: { rain: number; shadowSize: nu
     envScene.add(ground);
     const rt = pm.fromScene(envScene, 0.02);
     scene.environment = rt.texture;
-    scene.environmentIntensity = 0.32;
+    // The physical sky is very bright; keep image-based fill low so cast shadows read clearly.
+    scene.environmentIntensity = 0.05;
     return () => {
       rt.dispose();
       pm.dispose();
@@ -57,7 +58,7 @@ export function Environment({ rain, shadowSize }: { rain: number; shadowSize: nu
       sun.current.position.set(t.x + SUN_DIR.x * 400, SUN_DIR.y * 400, t.z + SUN_DIR.z * 400);
       sun.current.target.position.set(t.x, 0, t.z);
       sun.current.target.updateMatrixWorld();
-      sun.current.intensity = 2.35 * (1 - r * 0.6);
+      sun.current.intensity = 3.0 * (1 - r * 0.6);
       const cam = sun.current.shadow.camera;
       const ext = Math.min(320, Math.max(90, cameraState.distance * 1.15));
       if (Math.abs(cam.right - ext) > 2) {
@@ -68,7 +69,7 @@ export function Environment({ rain, shadowSize }: { rain: number; shadowSize: nu
         cam.updateProjectionMatrix();
       }
     }
-    if (hemi.current) hemi.current.intensity = 0.62 * (1 - r * 0.25);
+    if (hemi.current) hemi.current.intensity = 0.55 * (1 - r * 0.25);
     if (scene.fog instanceof THREE.Fog) {
       scene.fog.color.copy(FOG_DAY).lerp(FOG_RAIN, r);
       scene.fog.near = 650 - r * 450;
@@ -79,11 +80,11 @@ export function Environment({ rain, shadowSize }: { rain: number; shadowSize: nu
   return (
     <>
       <primitive object={sky} />
-      <hemisphereLight ref={hemi} args={[0xcfe8ff, 0x6a5a3c, 0.62]} />
+      <hemisphereLight ref={hemi} args={[0xcfe8ff, 0x6a5a3c, 0.55]} />
       <directionalLight
         ref={sun}
-        color={0xfff0d8}
-        intensity={2.35}
+        color={0xffe2b8}
+        intensity={2.75}
         castShadow={shadowSize > 0}
         shadow-mapSize-width={shadowSize}
         shadow-mapSize-height={shadowSize}

@@ -8,8 +8,8 @@ const SIDEWALK = 0.95;
 
 function roadColor(cond: number, local: boolean, underserved: boolean): number {
   if (local && underserved && cond < 0.4) return 0x8f6a48; // laterite lane
-  const good = new THREE.Color(0x2f3236);
-  const poor = new THREE.Color(0x5e5a52);
+  const good = new THREE.Color(0x45484c);
+  const poor = new THREE.Color(0x6e685e);
   return good.lerp(poor, Math.max(0, Math.min(1, (0.85 - cond) / 0.6))).getHex();
 }
 
@@ -41,7 +41,7 @@ export function buildRoadGeometry(state: GameState): THREE.BufferGeometry {
       g.with(cx, Y, cz, 0, () => {
         g.box(-h, 0, -h, h, 0.04, h, color, PART.fixed);
         // sidewalks where the street meets a block
-        const sw = 0x9c968b;
+        const sw = 0xb3aa9a;
         const side = (dir: 'n' | 's' | 'e' | 'w') => {
           if (dir === 'n') g.box(-h, 0, -h, h, 0.16, -h + SIDEWALK, sw, PART.fixed);
           if (dir === 's') g.box(-h, 0, h - SIDEWALK, h, 0.16, h, sw, PART.fixed);

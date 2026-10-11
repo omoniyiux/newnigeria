@@ -114,7 +114,7 @@ export const EVENTS: EventDef[] = [
     id: 'bus_operators',
     title: 'Bus operators want new routes',
     body:
-      'The Lagoon Road Transport Workers Association says commuters in {district} wait too long and roads are jammed. They propose new routes if the administration pays toward operating costs.',
+      'The danfo drivers’ union says commuters in {district} wait too long and roads are jammed. They propose new routes if the administration pays toward operating costs.',
     affects: 'Commuters, danfo drivers and conductors',
     weight: 2,
     trigger: (s) => {
@@ -266,7 +266,7 @@ export const EVENTS: EventDef[] = [
     id: 'transformer_failure',
     title: 'Transformer failure',
     body:
-      'An overloaded transformer in {district} has failed. Streets are dark and cold rooms in shops are warming up. Lagoon Electric says a replacement could take weeks.',
+      'An overloaded transformer in {district} has failed. Streets are dark and cold rooms in shops are warming up. The DisCo says a replacement could take weeks, unless residents contribute.',
     affects: 'Households and businesses in {district}',
     weight: 2,
     trigger: (s) => {
@@ -292,7 +292,7 @@ export const EVENTS: EventDef[] = [
         ],
       },
       {
-        id: 'wait', label: 'Wait for Lagoon Electric', cost: 0,
+        id: 'wait', label: 'Wait for the DisCo', cost: 0,
         description: 'The distribution company replaces the unit on its own schedule.',
         effects: [
           { type: 'modifier', target: 'power', district: 'event', amount: -0.45, weeks: 4 },

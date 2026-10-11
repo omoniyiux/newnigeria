@@ -117,11 +117,13 @@ class Builder {
     else if (facing === 2) key = 1000 + (j - 1);
     else if (facing === 1) key = i + w;
     else key = i - 1;
-    if (key === 1000 + ARTERIAL_ROW) return 'Lagoon Road';
-    if (ARTERIAL_COLS.includes(key)) return key === 16 ? 'Herbert Ọ̀ṣọ́ Way' : 'Unity Avenue';
+    if (key === 1000 + ARTERIAL_ROW) return 'Herbert Macaulay Way';
+    if (ARTERIAL_COLS.includes(key)) return key === 16 ? 'Ikorodu Road' : 'Murtala Muhammed Way';
     let name = this.streetName.get(key);
     if (!name) {
-      name = STREET_NAMES[(this.streetName.size * 7 + key) % STREET_NAMES.length];
+      const list = STREET_NAMES[districtAt(i, j)];
+      const used = [...this.streetName.values()].filter((n) => list.includes(n)).length;
+      name = list[used % list.length];
       this.streetName.set(key, name);
     }
     return name;
@@ -209,15 +211,15 @@ export function generateWorld(seed: number): GeneratedWorld {
   for (let y = 18; y < 20; y++) for (let x = 2; x < 5; x++) if (b.get(x, y) !== 'arterial') b.set(x, y, 'park');
 
   // 5. Large civic and economic anchors.
-  b.force('market', 21, 31, 5, 4, 'Ọjà Tuntun Market');
-  b.force('motorPark', 26, 25, 3, 2, 'Ọjà Tuntun Motor Park');
-  b.force('school', 5, 9, 3, 2, 'Ìsàlẹ̀ Gbede Primary School');
-  b.force('school', 2, 33, 3, 2, 'Ironworks Community School');
-  b.force('port', 4, 43, 4, 2, 'Ironworks Container Quay');
-  b.force('substation', 10, 30, 2, 2, 'Ironworks Injection Substation');
-  b.force('secretariat', 23, 22, 2, 2, 'Local Government Secretariat');
-  b.force('clinic', 27, 14, 2, 2, 'Iwájú General Clinic');
-  b.force('mosque', 28, 37, 2, 2, 'Ọjà Tuntun Central Mosque');
+  b.force('market', 21, 31, 5, 4, 'Oshodi Market');
+  b.force('motorPark', 26, 25, 3, 2, 'Oshodi Motor Park');
+  b.force('school', 5, 9, 3, 2, 'Surulere Model Primary School');
+  b.force('school', 2, 33, 3, 2, 'Apapa Community Primary School');
+  b.force('port', 4, 43, 4, 2, 'Apapa Container Terminal');
+  b.force('substation', 10, 30, 2, 2, 'Apapa Injection Substation');
+  b.force('secretariat', 23, 22, 2, 2, 'Yaba LCDA Secretariat');
+  b.force('clinic', 27, 14, 2, 2, 'Yaba Primary Health Centre');
+  b.force('mosque', 28, 37, 2, 2, 'Oshodi Central Mosque');
 
   // 6. Smaller civic, utility and transport assets.
   const tf: [DistrictId, number, number][] = [
@@ -233,26 +235,26 @@ export function generateWorld(seed: number): GeneratedWorld {
     tfCount[d] = (tfCount[d] ?? 0) + 1;
     b.near('transformer', d, x, y, `Transformer ${DISTRICTS[d].name.split(' ')[0]}-${tfCount[d]}`);
   }
-  b.near('healthPost', 'ebute', 42, 34, 'Ebute Ayọ̀ Health Post');
-  b.near('healthPost', 'isale', 12, 6, 'Ìsàlẹ̀ Gbede Health Post');
+  b.near('healthPost', 'ebute', 42, 34, 'Makoko Health Post');
+  b.near('healthPost', 'isale', 12, 6, 'Surulere Health Post');
   const adjacentArterial = (i: number, j: number) =>
     b.get(i, j + 1) === 'arterial' || b.get(i, j - 1) === 'arterial' || b.get(i + 1, j) === 'arterial' || b.get(i - 1, j) === 'arterial';
-  b.near('busStop', 'isale', 8, 23, 'Ìsàlẹ̀ Gbede Bus Stop', adjacentArterial);
-  b.near('busStop', 'iwaju', 19, 23, 'Iwájú Junction Bus Stop', adjacentArterial);
-  b.near('busStop', 'iwaju', 31, 10, 'Unity Avenue Bus Stop', adjacentArterial);
-  b.near('busStop', 'ironworks', 6, 25, 'Ironworks Gate Bus Stop', adjacentArterial);
-  b.near('busStop', 'estate', 36, 23, 'Lagoon View Bus Stop', adjacentArterial);
-  b.near('police', 'iwaju', 19, 12, 'Iwájú Police Division');
-  b.near('bank', 'iwaju', 26, 8, 'Lagoon Trust Bank');
-  b.near('bank', 'estate', 35, 20, 'Coastline Bank');
-  b.near('church', 'isale', 8, 2, 'Christ the Light Parish');
-  b.near('church', 'iwaju', 21, 16, 'Grace Assembly');
-  b.near('church', 'ebute', 36, 39, 'St. Peter Fishermen Chapel');
-  b.near('mosque', 'isale', 10, 16, 'Ìsàlẹ̀ Gbede Mosque');
-  b.near('petrol', 'ironworks', 12, 25, 'Ọ̀nà Fuel Station');
-  b.near('petrol', 'estate', 44, 21, 'Coastline Fuel');
-  b.near('waterTower', 'isale', 14, 9, 'Ìsàlẹ̀ Gbede Water Tower');
-  b.near('waterTower', 'oja', 30, 30, 'Ọjà Tuntun Water Tower');
+  b.near('busStop', 'isale', 8, 23, 'Ojuelegba Bus Stop', adjacentArterial);
+  b.near('busStop', 'iwaju', 19, 23, 'Yaba Bus Stop', adjacentArterial);
+  b.near('busStop', 'iwaju', 31, 10, 'Jibowu Bus Stop', adjacentArterial);
+  b.near('busStop', 'ironworks', 6, 25, 'Apapa Wharf Bus Stop', adjacentArterial);
+  b.near('busStop', 'estate', 36, 23, 'Lekki Phase 1 Gate Bus Stop', adjacentArterial);
+  b.near('police', 'iwaju', 19, 12, 'Sabo Police Division');
+  b.near('bank', 'iwaju', 26, 8, 'Bank branch, Herbert Macaulay Way');
+  b.near('bank', 'estate', 35, 20, 'Bank branch, Admiralty Way');
+  b.near('church', 'isale', 8, 2, 'St. Paul’s Anglican Church');
+  b.near('church', 'iwaju', 21, 16, 'Redemption Parish');
+  b.near('church', 'ebute', 36, 39, 'Celestial Church, Makoko');
+  b.near('mosque', 'isale', 10, 16, 'Surulere Central Mosque');
+  b.near('petrol', 'ironworks', 12, 25, 'Filling station, Wharf Road');
+  b.near('petrol', 'estate', 44, 21, 'Filling station, Admiralty Way');
+  b.near('waterTower', 'isale', 14, 9, 'Surulere Water Tower');
+  b.near('waterTower', 'oja', 30, 30, 'Oshodi Water Tower');
 
   // 7. Fill the remaining land with the district lot mix.
   for (const id of DISTRICT_IDS) {

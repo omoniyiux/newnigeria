@@ -299,6 +299,6 @@ export const PROJECT_CATEGORIES: { id: ProjectCategory; label: string }[] = [
 export const JURISDICTION_INFO: Record<Jurisdiction, { label: string; note: string; extraWeeks: number }> = {
   local: { label: 'Local government', note: 'Your administration approves and delivers directly.', extraWeeks: 0 },
   state: { label: 'State coordination', note: 'Needs state ministry sign-off. The state shares the cost but adds two weeks.', extraWeeks: 2 },
-  partnership: { label: 'Lagoon Electric partnership', note: 'Delivered with the distribution company, which shares cost and adds a week.', extraWeeks: 1 },
+  partnership: { label: 'DisCo partnership', note: 'Delivered with the electricity distribution company (DisCo), which shares cost and adds a week.', extraWeeks: 1 },
   federal: { label: 'Federal decision', note: 'Decided by a federal agency. You can make the case but cannot guarantee the outcome.', extraWeeks: 0 },
 };

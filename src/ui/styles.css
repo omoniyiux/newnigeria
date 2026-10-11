@@ -40,13 +40,13 @@ button { font-family: inherit; color: inherit; }
 .brand-name { font-weight: 800; font-size: 15px; letter-spacing: 0.01em; white-space: nowrap; }
 .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; }
 .metrics { flex: 1; display: flex; align-items: stretch; min-width: 0; overflow: hidden; }
-.metric { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 0 12px; border: none; background: none; cursor: pointer; text-align: left; border-right: 1px solid var(--line); }
+.metric { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 10px; border: none; background: none; cursor: pointer; text-align: left; border-right: 1px solid var(--line); }
 .metric:last-child { border-right: none; }
 .metric:hover { background: rgba(255,255,255,0.04); }
 .metric .ico { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex: none; }
-.metric .lbl { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.metric .val { font-size: 16px; font-weight: 700; white-space: nowrap; }
-.metric .sub { font-size: 11px; color: var(--muted); white-space: nowrap; margin-left: 5px; font-weight: 500; }
+.metric .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 650; white-space: nowrap; display: flex; gap: 6px; }
+.metric .val { font-size: 16px; font-weight: 750; white-space: nowrap; line-height: 1.15; }
+.metric .sub { font-size: 10px; color: var(--muted); white-space: nowrap; font-weight: 600; letter-spacing: 0.02em; text-transform: none; }
 .delta-up { color: var(--good); }
 .delta-down { color: var(--bad); }
 .timebox { display: flex; align-items: center; gap: 4px; padding: 0 8px 0 14px; }
@@ -157,7 +157,7 @@ table.data tr:last-child td { border-bottom: none; }
 .check { width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid var(--line-2); display: grid; place-items: center; margin-top: 1px; }
 .check.on { background: var(--green); border-color: var(--green); }
 
-.toasts { position: absolute; right: 10px; bottom: 74px; width: 340px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.toasts { position: absolute; right: 10px; bottom: 120px; width: 340px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
 .toast { pointer-events: auto; padding: 10px 12px; font-size: 12.5px; line-height: 1.4; display: flex; gap: 9px; align-items: flex-start; animation: toastIn 0.25s ease-out; cursor: pointer; }
 .toast.good { border-left: 3px solid var(--good); }
 .toast.bad, .toast.error { border-left: 3px solid var(--bad); }
@@ -219,8 +219,11 @@ table.data tr:last-child td { border-bottom: none; }
 .loading { position: fixed; inset: 0; display: grid; place-items: center; background: #0b1416; z-index: 100; transition: opacity 0.6s; }
 .loading.done { opacity: 0; pointer-events: none; }
 
-@media (max-width: 1100px) {
+@media (max-width: 1280px) {
   .metric .sub { display: none; }
+  .metric .ico { display: none; }
+}
+@media (max-width: 1100px) {
   .brand-sub { display: none; }
 }
 @media (max-width: 900px) {

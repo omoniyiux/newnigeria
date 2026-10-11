@@ -1,10 +1,16 @@
-// Fictional street and business names drawn from common Nigerian naming patterns.
-export const STREET_NAMES = [
-  'Adéọlá Street', 'Okonkwo Close', 'Bello Avenue', 'Fáṣọlá Crescent', 'Nwosu Street', 'Ayínde Lane',
-  'Ibrahim Road', 'Ọ̀kẹ́ Street', 'Eze Close', 'Balógun Street', 'Danjuma Avenue', 'Ìrètí Lane',
-  'Amadi Street', 'Ògúnlèyé Close', 'Musa Street', 'Àlàdé Road', 'Chukwu Lane', 'Ọláyínká Street',
-  'Garba Close', 'Ẹ̀kọ́ Crescent', 'Ifeoma Street', 'Sule Lane', 'Adébáyọ̀ Road', 'Ọbáléke Street',
-];
+// Street and business names. Streets are real Lagos street names; businesses are generic composites.
+import type { DistrictId } from '../domain/types';
+
+// Real street names from each neighbourhood. The map compresses Lagos geography, so
+// streets appear in plausible districts rather than at their exact real locations.
+export const STREET_NAMES: Record<DistrictId, string[]> = {
+  isale: ['Bode Thomas Street', 'Adeniran Ogunsanya Street', 'Ojuelegba Road', 'Akerele Street', 'Ogunlana Drive', 'Randle Avenue', 'Masha Road', 'Lawanson Road', 'Iyun Road', 'Babs Animashaun Road'],
+  iwaju: ['Commercial Avenue', 'Montgomery Road', 'Tejuosho Street', 'Alagomeji Street', 'Sabo Road', 'Ojuelegba Road', 'Murtala Mohammed Way', 'Borno Way', 'St. Finbarrs Road', 'Akoka Road'],
+  estate: ['Admiralty Way', 'Fola Osibo Road', 'Admiralty Road', 'Durosimi Etti Drive', 'Freedom Way', 'T.F. Kuboye Road', 'Bisola Durosinmi-Etti Drive', 'Remi Olowude Street'],
+  ironworks: ['Wharf Road', 'Liverpool Road', 'Creek Road', 'Commercial Road', 'Warehouse Road', 'Burma Road', 'Point Road', 'Marine Beach Road'],
+  oja: ['Agege Motor Road', 'Bolade Street', 'Oshodi Road', 'Brown Street', 'Isolo Road', 'Ladipo Street', 'Arena Road', 'Mafoluku Road'],
+  ebute: ['Makoko Road', 'Ilaje Street', 'Oko Baba Road', 'Herbert Macaulay Close', 'Adeniji Street', 'Alhaji Masha Street', 'Iwaya Road', 'Otto Road'],
+};
 
 export const SHOP_NAMES = [
   'Mama Bisi Provisions', 'Divine Grace Pharmacy', 'Ọlá Electronics', 'Chop & Go Kitchen', 'Faith Tailoring',
