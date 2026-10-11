@@ -122,11 +122,12 @@ export function Vegetation({ terrain, buildings, grid }: { terrain: TerrainData;
     // Trees inside compounds, estates, civic grounds and vacant plots
     for (const b of buildings) {
       const def = BUILDINGS[b.kind];
+      // Lagos compounds are leafy: mango, almond and plantain in back yards, palms at the gate.
       const want =
-        b.kind === 'estateHouse' ? 2 : b.kind === 'duplex' || b.kind === 'bungalow' || b.kind === 'walkup' ? 1 + (b.colorSeed % 2) :
-        b.kind === 'faceMe' || b.kind === 'mixedUse' || b.kind === 'apartment' ? (b.colorSeed % 3 === 0 ? 1 : 0) :
-        def.category === 'civic' || def.category === 'community' ? 2 : b.kind === 'vacant' ? 3 : b.kind === 'affordableHousing' ? 3 :
-        def.category === 'industrial' ? 1 : 0;
+        b.kind === 'estateHouse' ? 3 : b.kind === 'duplex' || b.kind === 'bungalow' ? 2 + (b.colorSeed % 2) : b.kind === 'walkup' ? 1 + (b.colorSeed % 2) :
+        b.kind === 'faceMe' || b.kind === 'stilt' ? 1 : b.kind === 'mixedUse' || b.kind === 'apartment' ? (b.colorSeed % 2) :
+        def.category === 'civic' || def.category === 'community' ? 3 : b.kind === 'vacant' ? 4 : b.kind === 'affordableHousing' ? 4 :
+        def.category === 'industrial' ? 1 : b.kind === 'restaurant' || b.kind === 'bar' ? 1 : 0;
       const [bcx, bcz] = buildingCenter(b);
       // Grass, weeds and flowers at the edges of most lots.
       if (def.category !== 'industrial' && b.kind !== 'market' && b.kind !== 'motorPark') {
@@ -143,14 +144,16 @@ export function Vegetation({ terrain, buildings, grid }: { terrain: TerrainData;
       const rot = (renderFacing(b) * Math.PI) / 2;
       const c = Math.cos(rot), s = Math.sin(rot);
       for (let k = 0; k < want; k++) {
-        const lx = (k % 2 ? 1 : -1) * (lw / 2 - 0.9);
-        const lz = -ld / 2 + 0.9 + (k > 1 ? ld * 0.5 : 0);
+        // Corners of the back yard first, then along the sides.
+        const lx = (k % 2 ? 1 : -1) * (lw / 2 - 1.1);
+        const lz = -ld / 2 + 1.1 + (k > 1 ? ld * 0.45 : 0) + (k > 3 ? ld * 0.2 : 0);
         const x = cx + lx * c + lz * s;
         const z = cz - lx * s + lz * c;
         if (rng.chance(0.7)) add('tuft', x + 0.6, GROUND_Y, z - 0.4, 1.1);
-        if (b.kind === 'estateHouse' || b.kind === 'affordableHousing') add(k % 2 ? 'palm' : 'tree2', x, GROUND_Y, z, 0.75);
-        else if (b.kind === 'vacant') add('bush', x, GROUND_Y, z, 0.9);
-        else add(k % 2 ? 'tree' : 'palm', x, GROUND_Y, z, 0.7);
+        const pick = h01(b.colorSeed * 13 + k * 5);
+        if (b.kind === 'estateHouse' || b.kind === 'affordableHousing') add(k % 2 ? 'palm' : 'tree2', x, GROUND_Y, z, 0.8);
+        else if (b.kind === 'vacant') add(k < 2 ? 'treeLow' : 'bush', x, GROUND_Y, z, k < 2 ? 0.8 : 1);
+        else add(pick < 0.4 ? 'tree' : pick < 0.7 ? 'tree2' : 'palm', x, GROUND_Y, z, 0.75 + pick * 0.25);
       }
     }
 
@@ -164,7 +167,7 @@ export function Vegetation({ terrain, buildings, grid }: { terrain: TerrainData;
           if (i > 30) add('palm', cx - 2.6, GROUND_Y, cz + 2.4, 0.8);
         }
         const dId = districtAt(i, j);
-        if (k === 'road' && dId !== 'estate' && (i * 7 + j * 3) % 2 === 0) {
+        if (k === 'road' && dId !== 'estate' && (i * 7 + j * 3) % 3 !== 0) {
           if (!isRoad(cellAt(grid, i, j + 1))) add(dId === 'ebute' ? 'palm' : 'tree2', cx + 1.2, GROUND_Y + 0.16, cz + CELL / 2 - 0.5, 0.55);
           else if (!isRoad(cellAt(grid, i + 1, j))) add('tree', cx + CELL / 2 - 0.5, GROUND_Y + 0.16, cz - 1.2, 0.55);
         }
