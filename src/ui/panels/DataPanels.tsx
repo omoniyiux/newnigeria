@@ -1,6 +1,7 @@
 import { BUILDINGS } from '../../game/content/buildings';
 import { DISTRICTS } from '../../game/content/districts';
 import { EVENT_BY_ID } from '../../game/content/events';
+import { DEMAND_BY_ID, FACTIONS } from '../../game/content/demands';
 import { JURISDICTION_INFO, PROJECT_BY_ID } from '../../game/content/projects';
 import { formatDate } from '../../game/config/scenario';
 import type { Project } from '../../game/domain/types';
@@ -295,7 +296,38 @@ export function ProjectsPanel({ onClose }: { onClose: () => void }) {
 export function EventsPanel({ onClose }: { onClose: () => void }) {
   const game = useGame((s) => s.game!);
   return (
-    <PanelShell title="Events and news" sub="Decisions you made and what happened in the district." onClose={onClose}>
+    <PanelShell title="Demands and news" sub="Requests from Lagos communities, your decisions, and what happened." onClose={onClose}>
+      <div className="section">
+        <h3>Standing with groups</h3>
+        {(Object.keys(FACTIONS) as (keyof typeof FACTIONS)[]).map((f) => (
+          <Meter key={f} label={FACTIONS[f].label} value={game.factions[f] / 100} text={String(Math.round(game.factions[f]))} />
+        ))}
+      </div>
+      <div className="section">
+        <h3>Requests</h3>
+        {game.demands.length === 0 && <p className="hint">No requests yet. Community leaders will come to you as the term unfolds.</p>}
+        {[...game.demands].reverse().map((d) => {
+          const def = DEMAND_BY_ID[d.defId];
+          if (!def) return null;
+          const p = def.progress(game);
+          return (
+            <div className="item" key={d.id}>
+              <div className="row" style={{ padding: 0 }}>
+                <b style={{ fontSize: 13.5 }}>{def.title}</b>
+                <span className={`chip ${d.status === 'done' ? 'green' : d.status === 'active' ? 'gold' : d.status === 'offered' ? 'blue' : 'coral'}`}>{d.status}</span>
+              </div>
+              <div className="hint" style={{ margin: '2px 0' }}>{def.giver.name}, {def.giver.role}</div>
+              <div className="hint" style={{ margin: 0 }}>{def.task}</div>
+              {d.status === 'active' && (
+                <>
+                  <Bar value={p.value} color="#7b3fa0" />
+                  <div className="hint num" style={{ margin: '3px 0 0' }}>{p.text} · {d.deadline - game.tick} weeks left · reward: {def.rewards[d.rewardIndex]?.label}</div>
+                </>
+              )}
+            </div>
+          );
+        })}
+      </div>
       {game.activeEvent && (
         <div className="section">
           <div className="warnline"><Icon name="events" size={14} /> A decision is waiting: {fillText(EVENT_BY_ID[game.activeEvent.defId].title, game, game.activeEvent.district)}</div>
@@ -322,7 +354,7 @@ export function EventsPanel({ onClose }: { onClose: () => void }) {
         <h3>District news</h3>
         {game.log.slice(0, 40).map((l, k) => (
           <div className="row" key={k} style={{ alignItems: 'flex-start' }}>
-            <span style={{ fontSize: 12.5, color: l.kind === 'bad' ? '#f59a84' : l.kind === 'good' ? '#7fe0a8' : undefined }}>{l.text}</span>
+            <span style={{ fontSize: 12.5, color: l.kind === 'bad' ? '#b03a22' : l.kind === 'good' ? '#1d7a45' : undefined }}>{l.text}</span>
             <span className="hint num" style={{ margin: 0, whiteSpace: 'nowrap' }}>wk {l.tick}</span>
           </div>
         ))}

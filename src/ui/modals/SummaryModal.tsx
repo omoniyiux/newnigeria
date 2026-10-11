@@ -47,7 +47,7 @@ export function SummaryModal() {
               ))}
             </tbody>
           </table>
-          <h3 style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#9db1ab', margin: '18px 0 8px' }}>What happened</h3>
+          <h3 style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#76664c', margin: '18px 0 8px' }}>What happened</h3>
           {story.map((s) => <p key={s} style={{ fontSize: 13.5, margin: '0 0 6px' }}>{s}</p>)}
           <p className="hint" style={{ marginTop: 14 }}>{DISCLOSURE} Scores reflect simplified game formulas, not policy forecasts.</p>
           <div style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>

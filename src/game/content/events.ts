@@ -224,9 +224,9 @@ export const EVENTS: EventDef[] = [
   },
   {
     id: 'fuel_spike',
-    title: 'Fuel prices jump',
+    title: 'Fuel scarcity and price jump',
     body:
-      'Petrol and diesel prices have risen sharply. Households and shops running generators in {district} and across the city are paying far more for every hour without grid power.',
+      'Queues stretch for kilometres at filling stations and black-market sellers are charging double. Households and shops running generators in {district} and across the city pay far more for every hour without grid power.',
     affects: 'Households and small businesses that rely on generators',
     weight: 1.5,
     trigger: (s) => {
@@ -447,5 +447,126 @@ export const EVENTS: EventDef[] = [
     ],
   },
 ];
+
+EVENTS.push(
+  {
+    id: 'agbero_clash',
+    title: 'Agberos resist the cashless levy',
+    body:
+      'Touts who controlled cash collection at the {district} motor park have blocked the entrance and are demanding their old "dues". Drivers are afraid to load passengers, and traders say the market is half empty.',
+    affects: 'Drivers, commuters and traders in {district}',
+    weight: 3,
+    trigger: (s) => (s.policies.parkReform && s.districts.oja.extortion > 0.45 && s.tick > 4 ? { district: 'oja' } : null),
+    options: [
+      {
+        id: 'taskforce', label: 'Send in an enforcement task force', cost: 60_000_000,
+        description: 'Clear the park and arrest ringleaders. Quick results, but expect confrontations and complaints of heavy-handedness.',
+        effects: [
+          { type: 'modifier', target: 'extortion', district: 'event', amount: -0.12, weeks: 30 },
+          { type: 'modifier', target: 'mobility', district: 'event', amount: 0.2, weeks: 2 },
+          { type: 'trust', district: 'event', group: 'low', amount: -2 },
+          { type: 'faction', faction: 'transport', amount: -6 },
+        ],
+      },
+      {
+        id: 'register', label: 'Register touts as paid park marshals', cost: 35_000_000,
+        description: 'Offer a wage and a uniform to those who sign the register and stop collecting cash. Slower, but brings many into the system.',
+        effects: [
+          { type: 'modifier', target: 'extortion', district: 'event', amount: -0.08, weeks: 52 },
+          { type: 'modifier', target: 'weeklyCost', district: 'event', amount: 1_500_000, weeks: 52 },
+          { type: 'faction', faction: 'youth', amount: 4 },
+        ],
+      },
+      {
+        id: 'wait', label: 'Hold firm and wait it out', cost: 0,
+        description: 'Keep the policy, spend nothing. Business suffers while the standoff lasts.',
+        effects: [{ type: 'modifier', target: 'business', district: 'event', amount: -0.08, weeks: 6 }],
+      },
+    ],
+  },
+  {
+    id: 'viral_checkpoint',
+    title: 'Checkpoint video goes viral',
+    body:
+      'A video filmed at a checkpoint near {district} shows officers searching a young man’s phone and demanding money before letting him go. It has millions of views and young people are angry.',
+    affects: 'Young people and commuters across the district',
+    weight: 2,
+    trigger: (s) => (s.tick > 12 && s.metrics.city.harassment > 0.42 ? { district: 'iwaju' } : null),
+    options: [
+      {
+        id: 'inquiry', label: 'Back an independent inquiry', cost: 15_000_000,
+        description: 'Fund lawyers for victims and publish findings. The police command will be unhappy.',
+        effects: [
+          { type: 'integrity', amount: 0.05 },
+          { type: 'modifier', target: 'harassment', district: 'all', amount: -0.08, weeks: 26 },
+          { type: 'trust', district: 'all', group: 'low', amount: 4 },
+          { type: 'faction', faction: 'police', amount: -8 },
+          { type: 'faction', faction: 'youth', amount: 8 },
+        ],
+      },
+      {
+        id: 'quiet', label: 'Raise it privately with the DPO', cost: 0,
+        description: 'Ask the divisional officer to discipline the officers without publicity.',
+        effects: [{ type: 'modifier', target: 'harassment', district: 'event', amount: -0.03, weeks: 8 }],
+      },
+      {
+        id: 'silent', label: 'Say nothing', cost: 0,
+        description: 'Policing is federal. Stay out of it.',
+        effects: [{ type: 'trust', district: 'all', group: 'low', amount: -5 }, { type: 'faction', faction: 'youth', amount: -8 }],
+      },
+    ],
+  },
+  {
+    id: 'omo_onile',
+    title: 'Land grabbers stop the works',
+    body:
+      'A group claiming to be the “original landowners” has stopped work on {project}, demanding a “foundation levy” before the contractor can continue. Workers have left the site.',
+    affects: 'The project schedule and the contractor',
+    weight: 2.5,
+    trigger: (s) => {
+      if (s.tick < 6) return null;
+      const p = s.projects.find((x) => x.stage === 'construction' && x.createdBuildingId && x.delayWeeks === 0);
+      return p ? { district: p.district, projectId: p.id } : null;
+    },
+    options: [
+      {
+        id: 'pay', label: 'Pay them off quietly', cost: 25_000_000,
+        description: 'Works resume this week. It sets a precedent, and someone will ask again.',
+        effects: [{ type: 'integrity', amount: -0.04 }],
+      },
+      {
+        id: 'escort', label: 'Secure the site with police', cost: 15_000_000,
+        description: 'Works pause for two weeks while the site is secured.',
+        effects: [{ type: 'delayProject', amount: 2 }],
+      },
+      {
+        id: 'mediate', label: 'Ask the Baálẹ̀ to mediate', cost: 5_000_000,
+        description: 'Traditional leaders settle the claim. Slower, but the community stays on side.',
+        effects: [{ type: 'delayProject', amount: 3 }, { type: 'trust', district: 'event', amount: 2 }],
+      },
+    ],
+  },
+  {
+    id: 'landlord_backlash',
+    title: 'Landlords push back on the tenancy law',
+    body:
+      'The landlords association says the cap on rent advances will stop them building. Some are taking flats off the market or raising headline rents in {district}.',
+    affects: 'Landlords and renters',
+    weight: 2,
+    trigger: (s) => (s.policies.tenancyLaw && s.tick > 6 && s.factions.landlords > 30 ? { district: 'isale' } : null),
+    options: [
+      {
+        id: 'incentive', label: 'Offer a land use charge discount for compliant landlords', cost: 80_000_000,
+        description: 'Softens the blow; most stay in the market.',
+        effects: [{ type: 'faction', faction: 'landlords', amount: 6 }],
+      },
+      {
+        id: 'firm', label: 'Stand firm', cost: 0,
+        description: 'Enforce the law as written. Expect rents to creep up.',
+        effects: [{ type: 'rentIndex', district: 'event', amount: 0.05 }, { type: 'faction', faction: 'landlords', amount: -8 }],
+      },
+    ],
+  },
+);
 
 export const EVENT_BY_ID: Record<string, EventDef> = Object.fromEntries(EVENTS.map((e) => [e.id, e]));

@@ -29,6 +29,9 @@ export interface DistrictDef {
   startTrust: ByGroup;
   groundColor: number;
   neighbours: DistrictId[];
+  /** Starting tout levies and police harassment, 0..1. */
+  extortion: number;
+  harassment: number;
 }
 
 // The map is fictional and assembled from general Lagos urban patterns. No district
@@ -66,6 +69,8 @@ export const DISTRICTS: Record<DistrictId, DistrictDef> = {
     startTrust: { low: 40, middle: 46, high: 50 },
     groundColor: 0x8f7a5a,
     neighbours: ['iwaju', 'ironworks'],
+    extortion: 0.42,
+    harassment: 0.38,
   },
   iwaju: {
     id: 'iwaju',
@@ -99,6 +104,8 @@ export const DISTRICTS: Record<DistrictId, DistrictDef> = {
     startTrust: { low: 38, middle: 42, high: 47 },
     groundColor: 0x8d8576,
     neighbours: ['isale', 'estate', 'oja'],
+    extortion: 0.55,
+    harassment: 0.5,
   },
   estate: {
     id: 'estate',
@@ -130,6 +137,8 @@ export const DISTRICTS: Record<DistrictId, DistrictDef> = {
     startTrust: { low: 42, middle: 47, high: 44 },
     groundColor: 0x6f8a52,
     neighbours: ['iwaju', 'ebute'],
+    extortion: 0.14,
+    harassment: 0.2,
   },
   ironworks: {
     id: 'ironworks',
@@ -163,6 +172,8 @@ export const DISTRICTS: Record<DistrictId, DistrictDef> = {
     startTrust: { low: 37, middle: 43, high: 45 },
     groundColor: 0x8a7860,
     neighbours: ['isale', 'oja'],
+    extortion: 0.62,
+    harassment: 0.7,
   },
   oja: {
     id: 'oja',
@@ -195,6 +206,8 @@ export const DISTRICTS: Record<DistrictId, DistrictDef> = {
     startTrust: { low: 36, middle: 41, high: 44 },
     groundColor: 0x9a8264,
     neighbours: ['iwaju', 'ironworks', 'ebute'],
+    extortion: 0.74,
+    harassment: 0.55,
   },
   ebute: {
     id: 'ebute',
@@ -227,5 +240,7 @@ export const DISTRICTS: Record<DistrictId, DistrictDef> = {
     startTrust: { low: 33, middle: 38, high: 40 },
     groundColor: 0x9c6f4a,
     neighbours: ['oja', 'estate'],
+    extortion: 0.5,
+    harassment: 0.52,
   },
 };

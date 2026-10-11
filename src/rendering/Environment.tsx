@@ -26,7 +26,7 @@ export function Environment({ rain, shadowSize }: { rain: number; shadowSize: nu
   }, []);
 
   useEffect(() => {
-    scene.fog = new THREE.Fog(FOG_DAY.clone(), 650, 2600);
+    scene.fog = new THREE.Fog(FOG_DAY.clone(), 380, 2000);
     const pm = new THREE.PMREMGenerator(gl);
     const envScene = new THREE.Scene();
     const s2 = new Sky();
@@ -72,8 +72,8 @@ export function Environment({ rain, shadowSize }: { rain: number; shadowSize: nu
     if (hemi.current) hemi.current.intensity = 0.55 * (1 - r * 0.25);
     if (scene.fog instanceof THREE.Fog) {
       scene.fog.color.copy(FOG_DAY).lerp(FOG_RAIN, r);
-      scene.fog.near = 650 - r * 450;
-      scene.fog.far = 2600 - r * 1700;
+      scene.fog.near = 380 - r * 250;
+      scene.fog.far = 2000 - r * 1300;
     }
   });
 

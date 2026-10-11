@@ -91,6 +91,14 @@ export function applyEffect(state: GameState, e: EventOptionEffect, district: Di
     case 'flood':
       triggerFlood(state, district, rng);
       break;
+    case 'delayProject': {
+      const p = state.projects.find((x) => x.id === projectId);
+      if (p) p.delayWeeks += e.amount ?? 2;
+      break;
+    }
+    case 'faction':
+      if (e.faction) state.factions[e.faction] = clamp(state.factions[e.faction] + (e.amount ?? 0), 0, 100);
+      break;
   }
 }
 

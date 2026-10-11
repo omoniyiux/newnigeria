@@ -66,8 +66,11 @@ if (vPart > 1.5 && vPart < 2.5) {
   diffuseColor.rgb *= 0.9 + 0.1 * rib;
 }
 if (vPart > 0.5 && vPart < 1.5) {
-  float streak = sin(vLocal.x * 3.1 + vLocal.z * 2.3) * sin(vLocal.y * 0.7);
-  diffuseColor.rgb *= 0.96 + 0.04 * streak;
+  // Plaster: mottled render with rain streaks below windows.
+  vec3 q = vLocal * vec3(1.7, 2.3, 1.7);
+  float mottle = fract(sin(dot(floor(q), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+  float streak = sin(vLocal.x * 5.1 + vLocal.z * 4.3) * smoothstep(0.0, 1.0, fract(vLocal.y / 1.6));
+  diffuseColor.rgb *= 0.93 + 0.06 * mottle + 0.03 * streak;
 }`,
       )
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
@@ -87,7 +90,7 @@ outgoingLight = mix(outgoingLight, vFx.rgb * (0.35 + 1.1 * ovLum), vFx.a);
 #include <opaque_fragment>`,
       );
   };
-  m.customProgramCacheKey = () => 'building-v2';
+  m.customProgramCacheKey = () => 'building-v3';
   return m;
 }
 

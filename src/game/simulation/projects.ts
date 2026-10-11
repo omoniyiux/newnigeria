@@ -127,6 +127,8 @@ export function previewProject(state: GameState, req: ProjectRequest): ProjectPr
       if (active) errors.push('This programme is already under way here.');
       if (def.id === 'junction_improvement' && ds.junctionLevel >= (def.maxLevel ?? 2)) errors.push('Junctions here are already improved to the maximum.');
       if (def.id === 'street_lighting' && ds.streetLighting) errors.push('Street lighting is already installed.');
+      if (def.id === 'prepaid_meters' && ds.meters) errors.push('Prepaid meters are already installed here.');
+      if (def.id === 'youth_skills' && ds.youthProgramme) errors.push('The programme has already run here.');
       if (def.id === 'insitu_upgrade' && ds.upgrading >= 1) errors.push('Community upgrading has already been completed here.');
       if (def.id === 'grid_allocation' && state.projects.filter((p) => p.defId === 'grid_allocation' && p.stage === 'operational').length >= 2) {
         errors.push('The federal operator will not review further requests this term.');
@@ -366,6 +368,12 @@ export function completeProject(state: GameState, p: Project, rng: Rng) {
         for (const b of state.buildings) {
           if (b.district === p.district && BUILDINGS[b.kind].category === 'residential') b.condition = Math.min(1, b.condition + 0.3 * benefit);
         }
+        break;
+      case 'meters':
+        d.meters = true;
+        break;
+      case 'youth':
+        d.youthProgramme = true;
         break;
       case 'trust':
         for (const g of e.group ? [e.group] : (['low', 'middle', 'high'] as const)) {

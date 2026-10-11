@@ -1,5 +1,7 @@
 import { BALANCE } from '../config/balance';
 import { BUILDINGS } from '../content/buildings';
+import { DISTRICTS } from '../content/districts';
+import { processDemands } from './demands';
 import { SCENARIOS } from '../config/scenario';
 import type { GameState, HistoryPoint } from '../domain/types';
 import { DISTRICT_IDS, INCOME_GROUPS } from '../domain/types';
@@ -78,12 +80,20 @@ export function tick(prev: GameState): GameState {
     const dm = metrics.districts[id];
     const bizTarget = clamp(
       0.32 + 0.36 * dm.powerReliability + 0.2 * clamp(1.7 - dm.travelTimeIndex, 0, 1) + (d.streetLighting ? 0.04 : 0) -
-        BALANCE.taxDrag * Math.max(0, pol.taxRate - 0.03) - dm.floodRisk * 0.08 + modifierSum(s.modifiers, 'business', id),
+        BALANCE.taxDrag * Math.max(0, pol.taxRate - 0.03) - dm.floodRisk * 0.08 - dm.extortion * 0.1 - dm.harassment * (id === 'ironworks' ? 0.14 : 0.07) +
+        modifierSum(s.modifiers, 'business', id),
       0.1,
       1,
     );
     d.businessHealth += (bizTarget - d.businessHealth) * 0.06;
     d.skills += (dm.schoolAccess - d.skills) * 0.004;
+    // Extortion and harassment drift toward levels set by policy, integrity and police relations.
+    const integrityTerm = 0.85 + 0.3 * (1 - fin.integrity);
+    const extTarget = DISTRICTS[id].extortion * (pol.parkReform ? 0.35 : 1) * (d.youthProgramme ? 0.85 : 1) * integrityTerm;
+    const policeTerm = 1.15 - s.factions.police / 200;
+    const harTarget = DISTRICTS[id].harassment * (pol.policeAccountability ? 0.5 : 1) * integrityTerm * policeTerm;
+    d.extortion = clamp(d.extortion + (extTarget - d.extortion) * 0.04, 0, 1);
+    d.harassment = clamp(d.harassment + (harTarget - d.harassment) * 0.035, 0, 1);
     if (dm.travelTimeIndex < 1.45) d.latentDemand = Math.min(BALANCE.inducedDemandCap, d.latentDemand + BALANCE.inducedDemandRate * (1.45 - dm.travelTimeIndex));
     else d.latentDemand = Math.max(0, d.latentDemand - BALANCE.inducedDemandRate * 0.5);
     for (const g of INCOME_GROUPS) {
@@ -131,8 +141,9 @@ export function tick(prev: GameState): GameState {
   for (const mod of s.modifiers) mod.weeksLeft -= 1;
   s.modifiers = s.modifiers.filter((mod) => mod.weeksLeft > 0);
 
-  // 8. Events
+  // 8. Events and faction demands
   processEvents(s, rng);
+  processDemands(s, rng);
 
   // 9. Recompute metrics after events, record history and objectives
   metrics = computeMetrics(s);

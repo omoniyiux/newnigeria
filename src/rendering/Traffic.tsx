@@ -140,7 +140,7 @@ export function Traffic({ terrain }: { terrain: TerrainData }) {
     const ts = st ? st.metrics.districts[d].transitShare : 0.4;
     if (d === 'ironworks' && r < 0.22) return 5;
     if ((d === 'ebute' || d === 'oja') && r < 0.2) return 3;
-    if ((d === 'ebute' || d === 'oja' || d === 'isale') && r < 0.3) return 4;
+    if ((d === 'ebute' || d === 'oja' || d === 'isale') && r < 0.3 && !st?.policies.okadaBan) return 4;
     if (r < 0.3 + ts * 0.35) return 1;
     if (r < 0.34 + ts * 0.35 && d !== 'ebute') return 2;
     return 0;

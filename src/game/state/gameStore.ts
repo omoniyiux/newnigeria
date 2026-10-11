@@ -6,6 +6,8 @@ import {
   actCommissionAudit,
   actCommitPolicyLog,
   actRecordInspection,
+  actAcceptDemand,
+  actDeclineDemand,
   actSetPolicy,
   actStartProject,
   type ActionResult,
@@ -82,6 +84,8 @@ interface Store {
   commitPolicy: (k: keyof Policies) => void;
   chooseEvent: (optionId: string) => void;
   audit: (projectId: string) => void;
+  acceptDemand: (id: string, reward: number) => void;
+  declineDemand: (id: string) => void;
   toast: (kind: Toast['kind'], text: string) => void;
   dismissToast: (id: number) => void;
   setTutorialStep: (n: number) => void;
@@ -175,7 +179,7 @@ export const useGame = create<Store>((set, get) => {
       set((st) => ({
         game: next,
         worldVersion: changed ? st.worldVersion + 1 : st.worldVersion,
-        speed: next.activeEvent || next.ended ? 0 : st.speed,
+        speed: next.activeEvent || next.ended || next.demands.some((d) => d.status === 'offered' && d.offeredTick === next.tick) ? 0 : st.speed,
         showSummary: next.ended && !game.ended ? true : st.showSummary,
         toasts: [...st.toasts, ...toasts.slice(0, 3)].slice(-5),
       }));
@@ -243,6 +247,14 @@ export const useGame = create<Store>((set, get) => {
     audit: (projectId) => {
       const g = get().game;
       if (g) apply(actCommissionAudit(g, projectId), 'Audit published.');
+    },
+    acceptDemand: (id, reward) => {
+      const g = get().game;
+      if (g && apply(actAcceptDemand(g, id, reward), 'Request accepted. Track it on the left.')) set((st) => ({ speed: st.lastSpeed || 1 }));
+    },
+    declineDemand: (id) => {
+      const g = get().game;
+      if (g && apply(actDeclineDemand(g, id))) set((st) => ({ speed: st.lastSpeed || 1 }));
     },
     toast: (kind, text) => set((st) => ({ toasts: [...st.toasts, { id: ++toastId, kind, text }].slice(-5) })),
     dismissToast: (id) => set((st) => ({ toasts: st.toasts.filter((t) => t.id !== id) })),

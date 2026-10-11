@@ -106,7 +106,7 @@ export function OverviewPanel({ onClose }: { onClose: () => void }) {
                 <span className={`chip ${o?.done ? 'green' : ''}`}>{o?.done ? 'Done' : pct(o?.progress ?? 0)}</span>
               </div>
               <div className="hint" style={{ margin: '2px 0' }}>{d.description}</div>
-              {!o?.done && <div className="hint" style={{ margin: 0, color: '#f6cb72' }}>Hint: {d.hint}</div>}
+              {!o?.done && <div className="hint" style={{ margin: 0, color: '#8a5a00' }}>Hint: {d.hint}</div>}
             </div>
           );
         })}

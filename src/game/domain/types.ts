@@ -104,6 +104,8 @@ export type ModifierTarget =
   | 'school'
   | 'rent'
   | 'weeklyCost'
+  | 'extortion'
+  | 'harassment'
   | 'gridAvailability';
 
 /** A temporary effect, typically produced by an event or construction disruption. */
@@ -142,6 +144,31 @@ export interface DistrictState {
   trust: ByGroup;
   /** Weeks since the last flood, used for recovery visuals. */
   floodWeeks: number;
+  /** Informal levies by touts (agberos) at parks, stops and markets, 0..1. */
+  extortion: number;
+  /** Checkpoint bribery and harassment by police, 0..1. */
+  harassment: number;
+  /** Prepaid meters installed: ends estimated billing. */
+  meters: boolean;
+  /** Youth skills programme completed. */
+  youthProgramme: boolean;
+}
+
+export type FactionId = 'traders' | 'transport' | 'residents' | 'landlords' | 'police' | 'youth' | 'business' | 'waterside';
+
+export type DemandStatus = 'offered' | 'active' | 'done' | 'failed' | 'declined' | 'expired';
+
+export interface DemandInstance {
+  id: string;
+  defId: string;
+  status: DemandStatus;
+  offeredTick: number;
+  /** Last tick to accept an offered demand. */
+  acceptBy: number;
+  /** Deadline once accepted. */
+  deadline: number;
+  rewardIndex: number;
+  resolvedTick?: number;
 }
 
 export type ProjectStage = 'procurement' | 'construction' | 'operational' | 'cancelled';
@@ -185,6 +212,14 @@ export interface Policies {
   procurementReform: boolean;
   /** Share of bus fares subsidised, 0..0.5. */
   fareSubsidy: number;
+  /** Body cameras, complaints desk and checkpoint audits with the police command. */
+  policeAccountability: boolean;
+  /** Cashless, receipted park and loading levies; union register of collectors. */
+  parkReform: boolean;
+  /** Enforce the tenancy law cap on rent paid in advance. */
+  tenancyLaw: boolean;
+  /** Ban commercial motorcycles (okada) on main roads. */
+  okadaBan: boolean;
 }
 
 export interface Ledger {
@@ -234,8 +269,11 @@ export interface EventOptionEffect {
     | 'households'
     | 'rentIndex'
     | 'auditProject'
-    | 'log';
+    | 'log'
+    | 'delayProject'
+    | 'faction';
   amount?: number;
+  faction?: import('./types').FactionId;
   target?: ModifierTarget | 'networkCondition' | 'drainageCondition' | 'roadCondition';
   district?: DistrictId | 'all' | 'event';
   group?: IncomeGroup;
@@ -313,6 +351,8 @@ export interface DistrictMetrics {
   businessRevenue: number;
   trustAvg: number;
   trustTarget: ByGroup;
+  extortion: number;
+  harassment: number;
 }
 
 export interface CityMetrics {
@@ -331,6 +371,8 @@ export interface CityMetrics {
   inequalityRatio: number;
   floodRisk: number;
   businessHealth: number;
+  extortion: number;
+  harassment: number;
 }
 
 export interface Metrics {
@@ -391,4 +433,7 @@ export interface GameState {
   raining: number;
   baselineTreasury: number;
   scenarioWeeks: number;
+  demands: DemandInstance[];
+  factions: Record<FactionId, number>;
+  lastDemandTick: number;
 }

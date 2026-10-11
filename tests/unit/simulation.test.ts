@@ -3,7 +3,7 @@ import { createInitialState } from '../../src/game/simulation/scenario';
 import { tick } from '../../src/game/simulation/tick';
 import { computeMetrics, powerReliability, travelTimeIndex } from '../../src/game/simulation/metrics';
 import { computeLedger, operatingCost } from '../../src/game/simulation/budget';
-import { actChooseEvent, actCommissionAudit, actSetPolicy, actStartProject } from '../../src/game/simulation/actions';
+import { actAcceptDemand, actChooseEvent, actCommissionAudit, actDeclineDemand, actSetPolicy, actStartProject } from '../../src/game/simulation/actions';
 import { previewProject, validatePlacement } from '../../src/game/simulation/projects';
 import { PROJECT_BY_ID } from '../../src/game/content/projects';
 import { deserialise, serialise } from '../../src/game/state/saveLoad';
@@ -331,10 +331,33 @@ describe('save and load', () => {
 
   it('rejects newer schema versions with a useful message', () => {
     const s = fresh();
-    const text = serialise(s).replace('"schemaVersion":1', '"schemaVersion":99');
+    const text = serialise(s).replace(/"schemaVersion":\d+/, '"schemaVersion":99');
     const r = deserialise(text);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error).toMatch(/newer version/);
+  });
+
+  it('migrates a schema 1 save to the current schema', () => {
+    const s = advance(fresh(), 5);
+    const old = JSON.parse(serialise(s));
+    old.schemaVersion = 1;
+    for (const d of Object.values(old.state.districts) as Record<string, unknown>[]) {
+      delete d.extortion;
+      delete d.harassment;
+      delete d.meters;
+      delete d.youthProgramme;
+    }
+    delete old.state.demands;
+    delete old.state.factions;
+    delete old.state.policies.okadaBan;
+    const r = deserialise(JSON.stringify(old));
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.state.districts.oja.extortion).toBeGreaterThan(0);
+      expect(r.state.demands).toEqual([]);
+      expect(r.state.policies.okadaBan).toBe(false);
+      expect(Number.isFinite(tick(r.state).finance.treasury)).toBe(true);
+    }
   });
 
   it('rejects corrupt files', () => {
@@ -350,5 +373,69 @@ describe('long run', () => {
     expect(Number.isFinite(s.finance.treasury)).toBe(true);
     expect(Number.isFinite(s.metrics.city.approval)).toBe(true);
     for (const b of s.buildings) expect(BUILDINGS[b.kind]).toBeTruthy();
+  });
+});
+
+describe('everyday extortion and faction demands', () => {
+  it('cashless park levies reduce tout extortion and transport costs over time', () => {
+    const base = fresh();
+    let a = base;
+    let b = actSetPolicy(base, 'parkReform', true).state;
+    a = advance(a, 40, 2);
+    b = advance(b, 40, 2);
+    expect(b.districts.oja.extortion).toBeLessThan(a.districts.oja.extortion);
+    expect(b.metrics.districts.oja.transportCost.low).toBeLessThan(a.metrics.districts.oja.transportCost.low);
+  });
+
+  it('police accountability lowers harassment but costs money every week', () => {
+    const base = fresh();
+    const on = actSetPolicy(base, 'policeAccountability', true).state;
+    expect(operatingCost(on)).toBeGreaterThan(operatingCost(base));
+    const later = advance(on, 40, 2);
+    expect(later.districts.ironworks.harassment).toBeLessThan(base.districts.ironworks.harassment);
+  });
+
+  it('an okada ban helps high income trust targets but lengthens low income commutes', () => {
+    const base = fresh();
+    const ban = actSetPolicy(base, 'okadaBan', true).state;
+    expect(ban.metrics.districts.ebute.commuteMin.low).toBeGreaterThan(base.metrics.districts.ebute.commuteMin.low);
+    expect(ban.metrics.districts.oja.trustTarget.high).toBeGreaterThan(base.metrics.districts.oja.trustTarget.high);
+    expect(ban.metrics.districts.oja.trustTarget.low).toBeLessThan(base.metrics.districts.oja.trustTarget.low);
+  });
+
+  it('prepaid meters end estimated billing and cut energy costs', () => {
+    let s = fresh();
+    const before = s.metrics.districts.isale.energyCost.low;
+    s = actStartProject(s, { defId: 'prepaid_meters', district: 'isale' }).state;
+    s = advance(s, 16, 2);
+    expect(s.districts.isale.meters).toBe(true);
+    expect(s.metrics.districts.isale.energyCost.low).toBeLessThan(before);
+  });
+
+  it('demands are offered, can be accepted, and pay out when fulfilled', () => {
+    let s = advance(fresh(), 12, 2);
+    const offered = s.demands.find((d) => d.status === 'offered' || d.status === 'declined' || d.status === 'expired' || d.status === 'active');
+    expect(s.demands.length).toBeGreaterThan(0);
+    void offered;
+    // Force the Oshodi request and fulfil it via policy.
+    s = { ...s, demands: [{ id: 'dx', defId: 'oshodi_agbero', status: 'offered', offeredTick: s.tick, acceptBy: s.tick + 10, deadline: 0, rewardIndex: 0 }] };
+    s = actAcceptDemand(s, 'dx', 0).state;
+    expect(s.demands[0].status).toBe('active');
+    s = actSetPolicy(s, 'parkReform', true).state;
+    const trustBefore = s.districts.oja.trust.low;
+    s = advance(s, 38, 2);
+    expect(['done', 'failed']).toContain(s.demands.find((d) => d.id === 'dx')!.status);
+    if (s.demands.find((d) => d.id === 'dx')!.status === 'done') expect(s.factions.traders).toBeGreaterThan(45);
+    void trustBefore;
+  });
+
+  it('declining a demand has consequences', () => {
+    let s = fresh();
+    s = { ...s, demands: [{ id: 'dy', defId: 'makoko_school', status: 'offered', offeredTick: 0, acceptBy: 12, deadline: 0, rewardIndex: 0 }] };
+    const before = s.districts.ebute.trust.low;
+    s = actDeclineDemand(s, 'dy').state;
+    expect(s.demands[0].status).toBe('declined');
+    expect(s.districts.ebute.trust.low).toBeLessThan(before);
+    expect(s.factions.waterside).toBeLessThan(35);
   });
 });

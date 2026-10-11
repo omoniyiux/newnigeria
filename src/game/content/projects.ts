@@ -12,7 +12,9 @@ export type CompletionEffect =
   | { kind: 'lighting' }
   | { kind: 'gridAllocation'; amount: number; chance: number }
   | { kind: 'upgrading' }
-  | { kind: 'trust'; group?: 'low' | 'middle' | 'high'; amount: number };
+  | { kind: 'trust'; group?: 'low' | 'middle' | 'high'; amount: number }
+  | { kind: 'meters' }
+  | { kind: 'youth' };
 
 export interface ProjectDef {
   id: string;
@@ -284,6 +286,33 @@ export const PROJECTS: ProjectDef[] = [
     completion: [{ kind: 'lighting' }, { kind: 'district', field: 'businessHealth', add: 0.04, max: 1 }],
   },
 ];
+
+PROJECTS.push(
+  {
+    id: 'prepaid_meters',
+    name: 'Prepaid meter roll-out',
+    short: 'Install prepaid meters in every home to end estimated (crazy) billing.',
+    category: 'power', mode: 'program',
+    cost: 410_000_000, procurementWeeks: 3, constructionWeeks: 8, opCost: 0,
+    jurisdiction: 'partnership', costShare: 0.4, maxLevel: 1,
+    benefits: ['Ends estimated billing: households pay only for power used', 'Better revenue collection improves network upkeep'],
+    risks: ['Meter supply delays', 'Unpaid arrears disputes'],
+    uncertainty: [0.9, 1.05],
+    completion: [{ kind: 'meters' }, { kind: 'district', field: 'networkCondition', add: 0.05, max: 0.95 }, { kind: 'trust', amount: 3 }],
+  },
+  {
+    id: 'youth_skills',
+    name: 'Youth skills and jobs programme',
+    short: 'Tech, trade and driving skills training with job placement for young people in the district.',
+    category: 'economy', mode: 'program',
+    cost: 360_000_000, procurementWeeks: 2, constructionWeeks: 12, opCost: 1_800_000,
+    jurisdiction: 'local', costShare: 0, maxLevel: 1,
+    benefits: ['Higher skills and employment for low income youth', 'Fewer young men recruited as touts'],
+    risks: ['Benefits take months', 'Placements depend on businesses hiring'],
+    uncertainty: [0.8, 1.1],
+    completion: [{ kind: 'youth' }, { kind: 'trust', group: 'low', amount: 3 }],
+  },
+);
 
 export const PROJECT_BY_ID: Record<string, ProjectDef> = Object.fromEntries(PROJECTS.map((p) => [p.id, p]));
 

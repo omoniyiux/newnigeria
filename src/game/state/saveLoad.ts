@@ -1,6 +1,6 @@
 import type { GameState } from '../domain/types';
 import { DISTRICT_IDS } from '../domain/types';
-import { GAME_VERSION, SCHEMA_VERSION } from '../simulation/scenario';
+import { DEFAULT_FACTIONS, GAME_VERSION, SCHEMA_VERSION } from '../simulation/scenario';
 
 export interface SaveGame {
   schemaVersion: number;
@@ -35,7 +35,24 @@ export function serialise(state: GameState): string {
 
 /** Migrations from older schema versions. Index n migrates n -> n+1. */
 const MIGRATIONS: Record<number, (s: SaveGame) => SaveGame> = {
-  // Example for future use: 1: (s) => ({ ...s, schemaVersion: 2, state: { ...s.state, newField: 0 } })
+  // v1 -> v2: everyday-extortion systems, new policies and faction demands.
+  1: (s) => {
+    const st = s.state as GameState;
+    const base: Record<string, [number, number]> = { isale: [0.42, 0.38], iwaju: [0.55, 0.5], estate: [0.14, 0.2], ironworks: [0.62, 0.7], oja: [0.74, 0.55], ebute: [0.5, 0.52] };
+    for (const id of DISTRICT_IDS) {
+      const d = st.districts[id] as GameState['districts'][typeof id];
+      d.extortion ??= base[id][0];
+      d.harassment ??= base[id][1];
+      d.meters ??= id === 'estate';
+      d.youthProgramme ??= false;
+    }
+    const pol = st.policies as Partial<GameState['policies']>;
+    st.policies = { ...st.policies, policeAccountability: pol.policeAccountability ?? false, parkReform: pol.parkReform ?? false, tenancyLaw: pol.tenancyLaw ?? false, okadaBan: pol.okadaBan ?? false };
+    st.demands ??= [];
+    st.factions ??= { ...DEFAULT_FACTIONS };
+    st.lastDemandTick ??= st.tick;
+    return { ...s, schemaVersion: 2, state: st };
+  },
 };
 
 export function deserialise(text: string): LoadResult {
@@ -54,7 +71,11 @@ export function deserialise(text: string): LoadResult {
   while (save.schemaVersion < SCHEMA_VERSION) {
     const m = MIGRATIONS[save.schemaVersion];
     if (!m) return { ok: false, error: `No migration available from schema ${save.schemaVersion}.` };
-    save = m(save);
+    try {
+      save = m(save);
+    } catch {
+      return { ok: false, error: `The save is damaged and could not be upgraded from schema ${save.schemaVersion}.` };
+    }
   }
   const problem = validateState(save.state);
   if (problem) return { ok: false, error: `The save is damaged: ${problem}` };

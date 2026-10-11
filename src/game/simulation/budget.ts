@@ -51,6 +51,10 @@ export function operatingCost(state: GameState): number {
     cost += def.opCost * (isService ? serviceScale : 1);
   }
   for (const m of state.modifiers) if (m.target === 'weeklyCost') cost += m.amount;
+  const p = state.policies;
+  if (p.policeAccountability) cost += 9_000_000;
+  if (p.parkReform) cost += 3_000_000;
+  if (p.tenancyLaw) cost += 2_000_000;
   return cost;
 }
 
@@ -78,7 +82,8 @@ export function computeLedger(state: GameState, metrics: Metrics, spend: SpendIn
   const repayment = debt > 0 && state.finance.treasury > BALANCE.reserveForRepayment ? Math.min(debt, debt * BALANCE.debtRepaymentShare + 2_000_000) : 0;
   const riders = transitTrips(metrics);
   const subsidies = riders * FARE_PER_TRIP_SUBSIDY * state.policies.fareSubsidy;
-  const fareRevenue = 0;
+  // Official, receipted park levies replace cash taken by touts once the reform beds in.
+  const fareRevenue = state.policies.parkReform ? 9_000_000 * clamp(1.2 - metrics.city.extortion * 1.4, 0.2, 1) : 0;
   const ledger: Ledger = {
     taxRevenue: tax.households,
     businessLevy: tax.business,

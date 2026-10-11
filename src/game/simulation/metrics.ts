@@ -188,13 +188,16 @@ export function computeMetrics(state: GameState): Metrics {
       const ts = groupTransit[g];
       const wait = g === 'high' ? 0 : 14 * (1 - coverage);
       const distance = g === 'low' ? 1.1 : g === 'middle' ? 1 : 0.9;
-      return def.baseCommuteMin * distance * (ts * busTime + (1 - ts) * tti) + wait;
+      const lastMile = pol.okadaBan && g === 'low' && (id === 'ebute' || id === 'oja' || id === 'isale' || id === 'ironworks') ? 6 : 0;
+      return def.baseCommuteMin * distance * (ts * busTime + (1 - ts) * tti) + wait + lastMile;
     });
 
     // Employment and incomes
     const access = clamp(1.12 - 0.2 * (tti - 1), 0.72, 1.12);
+    const youthBoost = d.youthProgramme ? 0.035 : 0;
+    const okadaJobs = pol.okadaBan && (id === 'ebute' || id === 'oja' || id === 'isale' || id === 'ironworks') ? 0.025 : 0;
     const employment = byGroup((g) =>
-      clamp(jobRatio * B.groupEmploymentFactor[g] * access * (0.86 + 0.14 * d.skills), 0.35, 0.97),
+      clamp(jobRatio * B.groupEmploymentFactor[g] * access * (0.86 + 0.14 * d.skills) + (g === 'low' ? youthBoost - okadaJobs : 0), 0.35, 0.97),
     );
     const income = byGroup((g) => (B.baseIncome[g] * (employment[g] / 0.76) * (0.72 + 0.28 * d.businessHealth)) / 0.86);
 
@@ -204,16 +207,25 @@ export function computeMetrics(state: GameState): Metrics {
     const rent = byGroup((g) => {
       const affShare = a.units[g] > 0 ? a.affordableUnits[g] / a.units[g] : 0;
       const serviceLift = 1 + 0.12 * (rel - 0.5);
-      return B.baseRent[g] * d.rentIndex * crowdFactor * rentMod * serviceLift * (1 - affShare * 0.45);
+      const advance = pol.tenancyLaw && g !== 'high' ? 0.93 : 1; // no borrowing for two years upfront
+      return B.baseRent[g] * d.rentIndex * crowdFactor * rentMod * serviceLift * (1 - affShare * 0.45) * advance;
     });
 
-    // Essential costs
+    // Everyday extortion: tout levies and checkpoint bribes, passed on through fares and prices.
+    const ext = clamp(d.extortion + modifierSum(mods, 'extortion', id), 0, 1);
+    const har = clamp(d.harassment + modifierSum(mods, 'harassment', id), 0, 1);
+    const okadaHit = pol.okadaBan && (id === 'ebute' || id === 'oja' || id === 'isale' || id === 'ironworks');
+
+    // Essential costs. Without prepaid meters, estimated billing charges for power never delivered.
     const fuel = modifierSum(mods, 'fuelPrice', id);
-    const energyCost = byGroup((g) => B.gridTariff[g] * rel + B.generatorCost[g] * (1 - rel) * B.generatorUse[g] * (1 + fuel));
+    const billed = d.meters ? rel : rel + (1 - rel) * 0.45;
+    const energyCost = byGroup((g) => B.gridTariff[g] * billed + B.generatorCost[g] * (1 - rel) * B.generatorUse[g] * (1 + fuel));
     const transportCost = byGroup((g) => {
       const ts = groupTransit[g];
       const fare = B.baseFare[g] * Math.pow(commuteMin[g] / def.baseCommuteMin, 0.8) * (ts + (1 - ts) * 0.7);
-      return fare * (1 - pol.fareSubsidy * ts) + B.carCost[g] * (1 - ts) * Math.sqrt(tti) * (1 + fuel * 0.5);
+      const levy = g === 'high' ? 1 + har * 0.05 : 1 + ext * 0.32 + har * 0.12;
+      const okada = okadaHit && g === 'low' ? 1.1 : 1;
+      return (fare * (1 - pol.fareSubsidy * ts) * okada + B.carCost[g] * (1 - ts) * Math.sqrt(tti) * (1 + fuel * 0.5)) * levy;
     });
     const levy = pol.taxRate * B.taxableIncomeShare;
     const disposable = byGroup((g) => income[g] * (1 - levy) - rent[g] - energyCost[g] - transportCost[g] - B.essentials[g]);
@@ -237,7 +249,7 @@ export function computeMetrics(state: GameState): Metrics {
     // Trust targets per group
     const W = B.trustWeights;
     const services = (clinicAccess + schoolAccess) / 2;
-    const safety = clamp(0.55 + (d.streetLighting ? 0.25 : 0) - d.floodLevel * 0.5 - floodRisk * 0.25, 0, 1);
+    const safety = clamp(0.75 + (d.streetLighting ? 0.2 : 0) - d.floodLevel * 0.5 - floodRisk * 0.25 - har * 0.45 - ext * 0.2, 0, 1);
     const taxPenalty = Math.max(0, pol.taxRate - 0.04) * 3;
     const trustTarget = byGroup((g) => {
       const mobilityScore = clamp(1 - (commuteMin[g] - 25) / 75, 0, 1);
@@ -250,7 +262,8 @@ export function computeMetrics(state: GameState): Metrics {
         W.services * services * (g === 'high' ? 0.7 : 1) +
         W.safety * safety +
         W.integrity * state.finance.integrity;
-      return clamp(100 * raw - taxPenalty * 100 - 11 + modifierSum(mods, 'trust', id, g), 3, 97);
+      const policy = (pol.okadaBan && okadaHit ? (g === 'low' ? -4 : g === 'high' ? 3 : 0) : 0) + (pol.tenancyLaw ? (g === 'high' ? -2 : 2) : 0);
+      return clamp(100 * raw - taxPenalty * 100 - 11 + policy + modifierSum(mods, 'trust', id, g), 3, 97);
     });
     const trustAvg = totalHH > 0 ? INCOME_GROUPS.reduce((s, g) => s + d.trust[g] * hh[g], 0) / totalHH : 50;
 
@@ -289,6 +302,8 @@ export function computeMetrics(state: GameState): Metrics {
       businessRevenue,
       trustAvg,
       trustTarget,
+      extortion: ext,
+      harassment: har,
     };
   }
 
@@ -301,7 +316,7 @@ function computeCity(state: GameState, districts: Record<DistrictId, DistrictMet
   const groupHH: ByGroup = { low: 0, middle: 0, high: 0 };
   const trustG: ByGroup = { low: 0, middle: 0, high: 0 };
   const dispG: ByGroup = { low: 0, middle: 0, high: 0 };
-  let power = 0, commute = 0, tti = 0, afford = 0, emp = 0, clinic = 0, school = 0, flood = 0, biz = 0;
+  let power = 0, commute = 0, tti = 0, afford = 0, emp = 0, clinic = 0, school = 0, flood = 0, biz = 0, ext = 0, har = 0;
   for (const id of DISTRICT_IDS) {
     const m = districts[id];
     const hh = m.households;
@@ -313,6 +328,8 @@ function computeCity(state: GameState, districts: Record<DistrictId, DistrictMet
     clinic += m.clinicAccess * n;
     school += m.schoolAccess * n;
     biz += m.businessHealth * n;
+    ext += ((m.extortion + m.harassment) / 2) * n;
+    har += m.harassment * n;
     flood = Math.max(flood, m.floodRisk);
     for (const g of INCOME_GROUPS) {
       groupHH[g] += hh[g];
@@ -342,5 +359,7 @@ function computeCity(state: GameState, districts: Record<DistrictId, DistrictMet
     inequalityRatio: disposableByGroup.high / Math.max(1_000, disposableByGroup.low),
     floodRisk: flood,
     businessHealth: safe(biz, hhTotal),
+    extortion: safe(ext, hhTotal),
+    harassment: safe(har, hhTotal),
   };
 }

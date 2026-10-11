@@ -3,6 +3,7 @@ import { DISTRICTS } from '../content/districts';
 import { POLICIES } from '../content/policies';
 import type { Building, GameState, Policies } from '../domain/types';
 import { chooseOption } from './events';
+import { acceptDemand, declineDemand } from './demands';
 import { clamp, computeMetrics } from './metrics';
 import { cancelProject, startProject, type ProjectRequest } from './projects';
 import { Rng } from './rng';
@@ -63,6 +64,14 @@ export function actCommitPolicyLog(state: GameState, key: keyof Policies): Actio
 
 export function actChooseEvent(state: GameState, optionId: string): ActionResult {
   return withRng(state, (s, rng) => chooseOption(s, optionId, rng));
+}
+
+export function actAcceptDemand(state: GameState, id: string, rewardIndex: number): ActionResult {
+  return withRng(state, (s) => acceptDemand(s, id, rewardIndex));
+}
+
+export function actDeclineDemand(state: GameState, id: string): ActionResult {
+  return withRng(state, (s, rng) => declineDemand(s, id, rng));
 }
 
 export const AUDIT_COST = 15_000_000;

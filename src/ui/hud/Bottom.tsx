@@ -3,55 +3,31 @@ import { BUILDINGS } from '../../game/content/buildings';
 import { DISTRICTS } from '../../game/content/districts';
 import { PROJECT_BY_ID } from '../../game/content/projects';
 import { SCENARIOS } from '../../game/config/scenario';
-import { useGame, type OverlayMode } from '../../game/state/gameStore';
+import { useGame } from '../../game/state/gameStore';
 import { validatePlacement, previewProject } from '../../game/simulation/projects';
 import { pointerInfo } from '../../rendering/Interaction';
 import { OVERLAY_INFO } from '../../rendering/overlay';
-import { Bar } from '../components';
+import { DEMAND_BY_ID } from '../../game/content/demands';
 import { Icon } from '../icons';
 import { naira, pct } from '../format';
 
-const OVERLAYS: { id: OverlayMode; label: string; icon: string }[] = [
-  { id: 'none', label: 'City', icon: 'eye' },
-  { id: 'power', label: 'Power', icon: 'power' },
-  { id: 'mobility', label: 'Traffic', icon: 'mobility' },
-  { id: 'housing', label: 'Housing', icon: 'home' },
-  { id: 'services', label: 'Services', icon: 'services' },
-  { id: 'income', label: 'Income', icon: 'income' },
-  { id: 'flood', label: 'Flood', icon: 'flood' },
-  { id: 'trust', label: 'Trust', icon: 'trust' },
-  { id: 'construction', label: 'Works', icon: 'crane' },
-];
-
 export function OverlayBar() {
   const overlay = useGame((s) => s.overlay);
-  const setOverlay = useGame((s) => s.setOverlay);
+  if (overlay === 'none') return null;
   return (
-    <>
-      <div className="bottombar glass" role="toolbar" aria-label="Map overlays">
-        {OVERLAYS.map((o) => (
-          <button key={o.id} className={`ovbtn ${overlay === o.id ? 'active' : ''}`} onClick={() => setOverlay(o.id)} data-testid={`overlay-${o.id}`} title={o.id === 'none' ? 'Normal view' : OVERLAY_INFO[o.id as Exclude<OverlayMode, 'none'>].label}>
-            <Icon name={o.icon} size={17} />
-            {o.label}
-          </button>
-        ))}
-      </div>
-      {overlay !== 'none' && (
-        <div className="legend glass">
-          <b>{OVERLAY_INFO[overlay].label}</b>
-          {overlay === 'construction' ? (
-            <span style={{ color: '#f6cb72' }}>■ Works in progress · grey: no works</span>
-          ) : (
-            <>
-              <span className="hint" style={{ margin: 0 }}>{OVERLAY_INFO[overlay].low}</span>
-              <span className="ramp" />
-              <span className="hint" style={{ margin: 0 }}>{OVERLAY_INFO[overlay].high}</span>
-              <span className="hint" style={{ margin: 0 }}>· grey: not applicable</span>
-            </>
-          )}
-        </div>
+    <div className="legend glass">
+      <b>{OVERLAY_INFO[overlay].label}</b>
+      {overlay === 'construction' ? (
+        <span style={{ color: '#8a5a00' }}>■ Works in progress · grey: no works</span>
+      ) : (
+        <>
+          <span className="hint" style={{ margin: 0 }}>{OVERLAY_INFO[overlay].low}</span>
+          <span className="ramp" />
+          <span className="hint" style={{ margin: 0 }}>{OVERLAY_INFO[overlay].high}</span>
+          <span className="hint" style={{ margin: 0 }}>· grey: not applicable</span>
+        </>
       )}
-    </>
+    </div>
   );
 }
 
@@ -59,30 +35,41 @@ export function Objectives() {
   const game = useGame((s) => s.game!);
   const [open, setOpen] = useState(true);
   const defs = SCENARIOS[game.scenarioId]?.objectives ?? [];
-  const done = game.objectives.filter((o) => o.done).length;
+  const active = game.demands.filter((d) => d.status === 'active');
+  const pending = defs.filter((d) => !game.objectives.find((o) => o.id === d.id)?.done);
+  const done = defs.length - pending.length;
   return (
-    <div className="objectives glass" data-testid="objectives">
-      <h3>
-        <span>
-          Objectives · {done}/{defs.length}
-        </span>
-        <button className="xbtn" style={{ width: 22, height: 22 }} onClick={() => setOpen(!open)} aria-label={open ? 'Collapse objectives' : 'Expand objectives'}>
-          <Icon name={open ? 'arrowUp' : 'arrowDown'} size={13} />
-        </button>
-      </h3>
+    <div className="ribbons" data-testid="objectives">
       {open &&
-        defs.map((d) => {
-          const o = game.objectives.find((x) => x.id === d.id);
+        active.map((d) => {
+          const def = DEMAND_BY_ID[d.defId];
+          const p = def.progress(game);
           return (
-            <div key={d.id} className={`obj ${o?.done ? 'done' : ''}`} title={`${d.description}\n\nHint: ${d.hint}`}>
-              <span className={`check ${o?.done ? 'on' : ''}`}>{o?.done && <Icon name="check" size={11} color="#fff" stroke={3} />}</span>
-              <span>
-                <span className="t">{d.title}</span>
-                {!o?.done && (o?.progress ?? 0) > 0 && <Bar value={o?.progress ?? 0} color="#f2b33d" />}
+            <div key={d.id} className="ribbon" title={`${def.giver.name}, ${def.giver.role}: ${def.task}`}>
+              <span className="medal" style={{ background: 'radial-gradient(circle at 40% 32%, #c9b2f0, #7b3fa0 55%, #4a1f6a)', color: '#fff' }}>!</span>
+              <span className="band">
+                {def.title}
+                <small>{p.text} · {d.deadline - game.tick} wks left</small>
               </span>
             </div>
           );
         })}
+      {open &&
+        pending.slice(0, 4).map((d) => {
+          const o = game.objectives.find((x) => x.id === d.id);
+          return (
+            <div key={d.id} className="ribbon" title={`${d.description}\n\nHint: ${d.hint}`}>
+              <span className="medal">!</span>
+              <span className="band">
+                {d.title}
+                {(o?.progress ?? 0) > 0 && <small>{Math.round((o?.progress ?? 0) * 100)}% done</small>}
+              </span>
+            </div>
+          );
+        })}
+      <button className="btn small toggle" onClick={() => setOpen(!open)}>
+        {open ? 'Hide goals' : `Goals ${done}/${defs.length} · requests ${active.length}`}
+      </button>
     </div>
   );
 }

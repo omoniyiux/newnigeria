@@ -11,8 +11,10 @@ import { aggregateBuildings, clamp, computeMetrics, conditionFactor, staffingFac
 import { Rng } from './rng';
 import { historyPoint, updateObjectives } from './tick';
 
-export const SCHEMA_VERSION = 1;
-export const GAME_VERSION = '0.1.0';
+export const SCHEMA_VERSION = 2;
+export const GAME_VERSION = '0.2.0';
+
+export const DEFAULT_FACTIONS = { traders: 45, transport: 45, residents: 45, landlords: 55, police: 50, youth: 40, business: 50, waterside: 35 };
 
 const EMPTY_LEDGER: Ledger = {
   taxRevenue: 0, businessLevy: 0, transfers: 0, fareRevenue: 0, operating: 0, maintenance: 0,
@@ -55,6 +57,10 @@ export function createInitialState(scenarioId = 'lagos_transformation', seedOver
       latentDemand: 0,
       trust: { ...def.startTrust },
       floodWeeks: 99,
+      extortion: def.extortion,
+      harassment: def.harassment,
+      meters: id === 'estate',
+      youthProgramme: false,
     };
   }
 
@@ -116,6 +122,9 @@ export function createInitialState(scenarioId = 'lagos_transformation', seedOver
     raining: 0,
     baselineTreasury: BALANCE.startTreasury * scenario.treasuryMultiplier,
     scenarioWeeks: scenario.weeks,
+    demands: [],
+    factions: { ...DEFAULT_FACTIONS },
+    lastDemandTick: 0,
   };
 
   calibrate(state);
