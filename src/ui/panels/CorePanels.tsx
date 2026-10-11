@@ -278,7 +278,7 @@ export function PoliciesPanel({ onClose }: { onClose: () => void }) {
                   }}
                   data-testid={`toggle-${p.key}`}
                 >
-                  {v ? 'Adopted' : 'Adopt reform'}
+                  {v ? 'In force · click to end' : 'Adopt'}
                 </button>
                 {p.key === 'procurementReform' && (
                   <span className="hint" style={{ margin: 0 }}>

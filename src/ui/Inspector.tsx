@@ -134,8 +134,9 @@ export function Inspector() {
   const upgrades = PROJECTS.filter((p) => p.mode === 'upgrade' && p.targetKinds?.includes(b.kind));
   const programs =
     def.service === 'power' ? districtPrograms(b.district, ['network_rehab', 'grid_allocation']) :
-    def.category === 'residential' ? districtPrograms(b.district, ['insitu_upgrade', 'drainage_upgrade', 'street_lighting']) :
-    def.category === 'commercial' ? districtPrograms(b.district, ['street_lighting', 'road_resurface']) :
+    def.category === 'residential' ? districtPrograms(b.district, ['prepaid_meters', 'insitu_upgrade', 'drainage_upgrade', 'street_lighting']) :
+    def.category === 'commercial' || def.category === 'market' ? districtPrograms(b.district, ['street_lighting', 'youth_skills', 'road_resurface']) :
+    def.service === 'transit' ? districtPrograms(b.district, ['youth_skills', 'junction_improvement']) :
     def.kind === 'vacant' ? [] : [];
   const placeHere = b.kind === 'vacant' ? PROJECTS.filter((p) => p.mode === 'place' && (p.footprint?.[0] ?? 1) * (p.footprint?.[1] ?? 1) === 1) : [];
   const hist = historyFor(game, b);

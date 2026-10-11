@@ -116,6 +116,9 @@ export function buildingProblems(state: GameState, b: Building): string[] {
   if ((def.category === 'commercial' || def.category === 'market' || def.category === 'industrial') && m.businessHealth < 0.5) out.push(`Business health is weak (${Math.round(m.businessHealth * 100)}%).`);
   if (m.floodRisk > 0.35 && def.category !== 'vacant') out.push(`High flood risk this season (${Math.round(m.floodRisk * 100)}%).`);
   if (def.service === 'transit' && m.travelTimeIndex > 1.35) out.push(`Roads here are congested (travel time ×${m.travelTimeIndex.toFixed(2)}).`);
+  if ((def.service === 'transit' || def.category === 'market') && m.extortion > 0.35) out.push(`Agberos collect unofficial levies here (extortion ${Math.round(m.extortion * 100)}%). Drivers pass the cost to passengers.`);
+  if (b.kind === 'police' && m.harassment > 0.35) out.push(`Checkpoint bribery and harassment are common (${Math.round(m.harassment * 100)}%). Policing is federal; the accountability programme can help.`);
+  if (def.category === 'residential' && !d.meters && m.powerReliability < 0.8) out.push('No prepaid meters: households pay estimated bills for power they never receive.');
   return out;
 }
 

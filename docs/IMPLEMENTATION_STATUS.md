@@ -1,26 +1,81 @@
 # Implementation Status
 
-Update this file after every milestone.
+_Last updated: 2026-10-11._
 
 ## Current milestone
-Not started.
+Milestones 0–5 are complete. Milestone 6 (polish and performance) is partly done.
 
-## Completed
-- [ ] Repository audit
-- [ ] Bootable app shell
-- [ ] World scene
-- [ ] Simulation kernel
-- [ ] Build/policy loop
-- [ ] Citizen outcomes/events
-- [ ] Save/load
+## How to run
+```
+npm install
+npm run dev        # http://localhost:5199  (add ?play to skip the title screen)
+npm test           # Vitest unit tests (simulation, events, demands, save/load)
+npm run smoke      # Playwright browser smoke tests (uses your installed Chrome)
+npm run build      # typecheck + production bundle in dist/
+```
 
-## Partial / blocked
-None recorded.
+## Completed and playable
+- [x] **Repository audit, foundation** (Vite + React 19 + TypeScript strict, three.js via React Three Fiber, Zustand, Vitest, Playwright).
+- [x] **World.** One compact, fictionalised map built from real Lagos areas: **Surulere, Yaba, Lekki Phase 1, Apapa, Oshodi and Makoko**. Across the lagoon sits the Lagos Island / Ikoyi / Victoria Island skyline, reached by a long lagoon bridge in the style of Third Mainland Bridge. Ikorodu Road heads out towards Maryland and Ikeja. Real street names include Herbert Macaulay Way, Bode Thomas Street, Admiralty Way and Wharf Road. Geography is compressed into one playable map; see DECISIONS.
+- [x] **About 940 inherited buildings across 33 original procedural model types.** Face-me-I-face-you rooms, bungalows, duplexes with tanks, walk-ups, shops with flats above, estate houses, towers, stilt houses with canoes, shop rows with signboards, kiosks, filling stations, Oshodi market, warehouses, factory, container terminal, schools, clinics, health posts, church, mosque, LCDA secretariat, police division, transformers, substation, solar mini-grid, bus stops, motor park with danfos, water towers, affordable housing and vacant plots.
+- [x] **Rendering.**
+  - Texture-splatted terrain (grass, rock, sand, laterite), escarpments, lagoon and ocean water shader with depth colour and shore foam, and a physical sky.
+  - Soft shadows with sun from the back-left, distance haze, and a colour grade with tilt-shift.
+  - Smooth-shaded trees and palms, mangroves, tufts and flowers. Vegetation is chunked so off-screen trees are culled.
+  - Peri-urban houses and farm plots on the outskirts.
+  - Power poles with sagging wires, street lights (only where funded), parked cars, billboards, ships and canoes.
+- [x] **Ambient life driven by simulation.**
+  - Traffic (cars, yellow danfos, BRT buses, kekes, okadas, trucks) drives on the right and queues at junctions. Vehicle count follows simulated road demand, speed follows district congestion, and okadas disappear under the okada ban.
+  - Pedestrians walk on pavements and crowd the market, bus stops and motor park.
+- [x] **Camera.** Pan (WASD, arrows, left-drag), rotate (Q/E, right-drag), tilt, zoom to cursor and focus-on-building.
+- [x] **Selection and inspection.** Hover tooltips, building and street inspector with condition, facts, diagnosed problems, responsible tier, interventions, and a one-year trend.
+- [x] **Simulation kernel.** Deterministic, seeded, weekly ticks independent of frame rate. It models:
+  - Budget ledger with credit line, debt service and fiscal crisis.
+  - Power supply, demand and network condition.
+  - BPR congestion and transit share.
+  - Housing crowding, rent and the rent burden.
+  - Jobs and incomes.
+  - Clinic and school access.
+  - Flood risk, business health, trust by district × income group, induced demand and infrastructure decay versus maintenance.
+- [x] **Nigerian everyday-governance systems.**
+  - Agbero extortion and police checkpoint harassment are tracked per district. They raise fares, hurt business and erode trust and safety.
+  - Estimated electricity billing applies until prepaid meters are installed.
+  - Two-years-upfront rent applies unless the tenancy law is enforced.
+  - The okada ban improves high-income trust and safety but lengthens low-income commutes and costs jobs.
+- [x] **Build and policy loop.**
+  - 20 projects with cost, cost share, jurisdiction (local, state, DisCo partnership, federal), procurement and construction time, running costs, disruption, uncertainty, leakage and benefit factor. Placement validation covers roads, water, occupied homes (no displacement), road access and the main-road rule for bus stops.
+  - 9 policies with projected weekly fiscal impact: levy rate, service budget, maintenance, procurement reform, fare support, police accountability, cashless park levies, tenancy law and okada ban.
+- [x] **Construction visuals.** Hoarding, scaffolding and rotating tower cranes; new buildings rise as works progress; district works zones with cones and excavators; works overlay.
+- [x] **Events.** 15 data-driven events with choices, costs and delayed effects: heavy rain and flood relief, bus operators, procurement audit and leaked audit, fuel scarcity, transformer failure, waterfront developer offer, service strike, market women, town hall, agbero clash, viral checkpoint video, omo onile land grabbers, and landlord backlash.
+- [x] **Faction demands, Tropico-style.** Ten requests from fictional Lagos figures (Iyaloja of Oshodi, Baálẹ̀ of Makoko, truck owners, tenants, residents, youth hub, drivers' union, DPO, fish smokers). Each has an original portrait, an acceptance window, a deadline, a choice of reward, and penalties for discarding or failing. Faction standing is tracked across eight groups.
+- [x] **Overlays.** Power, traffic, housing, services, income, flood, trust and works. Each has a legend and district value labels, so colour is never the only cue.
+- [x] **UI.** Parchment administration-file panels, gold medal buttons, resource pill, stat strip, ribbon goals, round time controls, bottom tile toolbar, and 11 panels: Overview, Build, Policies, Budget, People, Services, Mobility, Utilities, Projects, Demands and news, Audit.
+- [x] **Scenario.** "Lagos Transformation" (208-week term, 6 objectives) and Sandbox. Includes an 8-step tutorial, the alternate-history disclosure on the title screen, and an end-of-term scorecard with a narrative recap built from actual game events.
+- [x] **Save and load.** Versioned JSON (schema 2), 3 slots plus autosave every 13 weeks, export and import, validation, a v1→v2 migration, and clear errors for corrupt or newer saves.
 
-## Known limitations
-No code has been implemented yet; this kit is planning documentation only.
+## Tests (actual results on 2026-10-11)
+- `npx tsc -p tsconfig.json --noEmit` passes with no errors.
+- `npm test` passes **38/38** unit tests, covering budget identity and invariants, power and mobility monotonicity, project lifecycle and prerequisites, events, demands, extortion policies, save round-trip, schema migration, corrupt and newer saves, and a full 208-week run with no NaNs.
+- `npm run smoke` passes **6/6** Playwright tests in Chrome: boot and render, time controls, inspector, build and placement, save/load, events and demands.
+- `npm run build` succeeds (about 1.5 MB JS, 431 kB gzipped).
 
-## Next actions
-1. Inspect repository and package scripts.
-2. Confirm or preserve stack.
-3. Implement Milestone 0 and Milestone 1.
+## Performance (measured, not guessed)
+- Apple M1, Claude desktop browser pane (about 673×814 CSS px, DPR 1.5), Medium quality: about 30–45 fps depending on zoom.
+- Headless Chrome at 1440×900: about 25–36 fps.
+- The first load takes 8–18 s, mostly shader compilation on ANGLE/Metal. A loading screen covers it.
+
+## Known limitations and bugs
+- **Visual fidelity.** All models are procedural low/mid-poly geometry made in code. There are no artist-made meshes or photographic textures, so close-ups look stylised compared with commercial games that use hand-modelled assets.
+- The map is a grid city. Roads are axis-aligned inside the district; only the bridge and outer roads curve.
+- Pedestrians and vehicles do not avoid each other; they only queue at junctions.
+- Draw calls are high (about 800). Merging static meshes per district would help.
+- Weather shows rain and floods but no day/night cycle.
+- Faction standing is mostly informational. Only police standing feeds back into harassment.
+- The okada ban effect applies to whole districts, not specific roads.
+
+## Next milestone (7: Larger Lagos)
+- Curved road network and player-built roads.
+- More districts (Ikeja, Maryland, Ikorodu, Lagos Island) with inter-district commuting.
+- Mesh merging and LODs for 60 fps.
+- Day/night with street lights that matter.
+- Richer citizen agents.
