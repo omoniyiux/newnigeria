@@ -1,0 +1,101 @@
+import * as THREE from 'three';
+import { getAtlas } from './atlas';
+
+/** Uniforms shared by all custom materials, updated once per frame. */
+export const sharedUniforms = {
+  uTime: { value: 0 },
+  uWind: { value: 1 },
+};
+
+/**
+ * Building material: standard PBR with per-instance wall/roof tint, overlay colour,
+ * hover/selection glow and a construction cut height (floors appear as work progresses).
+ */
+export function makeBuildingMaterial(): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, map: getAtlas(), roughness: 0.84, metalness: 0.02 });
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = sharedUniforms.uTime;
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+attribute float aPart;
+attribute vec3 iWall;
+attribute vec3 iRoof;
+attribute vec4 iFx;
+attribute vec2 iMisc;
+varying float vPart;
+varying vec4 vFx;
+varying float vSel;
+varying float vCutDelta;`,
+      )
+      .replace(
+        '#include <color_vertex>',
+        `#include <color_vertex>
+vPart = aPart;
+vFx = iFx;
+vSel = iMisc.x;
+vCutDelta = position.y - iMisc.y;
+if (aPart > 0.5 && aPart < 1.5) vColor.rgb *= iWall;
+else if (aPart > 1.5 && aPart < 2.5) vColor.rgb *= iRoof;`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+uniform float uTime;
+varying float vPart;
+varying vec4 vFx;
+varying float vSel;
+varying float vCutDelta;`,
+      )
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+if (vCutDelta > 0.0) discard;`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+if (vPart > 2.5 && vPart < 3.5) roughnessFactor = 0.14;`)
+      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+if (vPart > 2.5 && vPart < 3.5) metalnessFactor = 0.6;`)
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+float selPulse = 0.5 + 0.5 * sin(uTime * 4.0);
+totalEmissiveRadiance += vec3(1.0, 0.8, 0.35) * (vSel > 1.5 ? 0.16 + 0.16 * selPulse : (vSel > 0.5 ? 0.13 : 0.0));`,
+      )
+      .replace(
+        '#include <opaque_fragment>',
+        `float ovLum = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
+outgoingLight = mix(outgoingLight, vFx.rgb * (0.35 + 1.1 * ovLum), vFx.a);
+#include <opaque_fragment>`,
+      );
+  };
+  m.customProgramCacheKey = () => 'building-v1';
+  return m;
+}
+
+/** Vegetation material with wind sway driven by height above the base. */
+export function makeFoliageMaterial(): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 });
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = sharedUniforms.uTime;
+    shader.uniforms.uWind = sharedUniforms.uWind;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>
+uniform float uTime;
+uniform float uWind;`)
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+#ifdef USE_INSTANCING
+vec3 instPos = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
+#else
+vec3 instPos = vec3(0.0);
+#endif
+float sway = sin(uTime * 1.3 + instPos.x * 0.21 + instPos.z * 0.17) * 0.5 + sin(uTime * 2.7 + instPos.x * 0.5) * 0.18;
+float bend = max(0.0, position.y) * max(0.0, position.y) * 0.0035 * uWind;
+transformed.x += sway * bend;
+transformed.z += sway * bend * 0.6;`,
+      );
+  };
+  m.customProgramCacheKey = () => 'foliage-v1';
+  return m;
+}
