@@ -142,7 +142,7 @@ export function buildTerrain(grid: string, seed = 7): TerrainData {
       if (s > 0) {
         if (inCity) h = GROUND_Y;
         else {
-          const beach = smooth(0, 18, s);
+          const beach = smooth(0, 26, s);
           const isBarrier = (z > 330 && z < 470) || onIslands(x, z) || (x > 150 && z > -380 && z < 420);
           const islandHill = z >= 470 ? (noise(x * 0.02, z * 0.02) * 0.5 + 0.7) * smooth(6, 40, s) * 26 : 0;
           const hl = isBarrier ? 0 : z >= 470 ? islandHill : hill(x, z) * smooth(12, 70, s);

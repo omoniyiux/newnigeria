@@ -65,7 +65,7 @@ export function groundTextures() {
     }
   });
   const sand = paint(S, (ctx, rng) => {
-    ctx.fillStyle = '#e8d8ac';
+    ctx.fillStyle = '#f1e7c8';
     ctx.fillRect(0, 0, S, S);
     for (let k = 0; k < 400; k++) blob(ctx, rng.next() * S, rng.next() * S, 8 + rng.next() * 30, ['#efe0b8', '#dccb9a', '#f3e8c8'][k % 3] + '55', S);
     for (let k = 0; k < 14000; k++) {

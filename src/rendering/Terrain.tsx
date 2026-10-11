@@ -79,11 +79,11 @@ export function Terrain({ terrain }: { terrain: TerrainData }) {
         wd = makoko ? 0.7 : 0.12 + n2 * 0.25;
         wg = 1 - wd;
         c.setRGB(0.92 + n * 0.1, 0.94 + n * 0.08, 0.86);
-      } else if (s < 13 && h < 1.6) {
+      } else if (s < 20 && h < 1.9) {
         wg = 0; ws = 1;
       } else {
         wd = n2 > 0.72 ? (n2 - 0.72) * 3 : 0;
-        if (s < 22) ws = Math.max(0, 1 - (s - 13) / 9) * 0.8;
+        if (s < 30) ws = Math.max(0, 1 - (s - 20) / 10) * 0.8;
         wr = Math.min(1, Math.max(0, (slope - 0.45) * 2.2));
         // Macro patches: dry yellow grass, lush dark grass.
         const dry = Math.max(0, noise(x * 0.006 + 40, z * 0.006) * 0.5 + 0.5 - 0.45);

@@ -3,7 +3,7 @@
 _Last updated: 2026-10-11._
 
 ## Current milestone
-Milestones 0–5 are complete. Milestone 6 (polish and performance) is partly done.
+Milestones 0–6 are complete, and Milestone 7 (Larger Lagos) is in progress. Real geography, transport landmarks, road building, private development, residents and interiors are done.
 
 ## How to run
 ```
@@ -53,9 +53,25 @@ npm run build      # typecheck + production bundle in dist/
 - [x] **Scenario.** "Lagos Transformation" (208-week term, 6 objectives) and Sandbox. Includes an 8-step tutorial, the alternate-history disclosure on the title screen, and an end-of-term scorecard with a narrative recap built from actual game events.
 - [x] **Save and load.** Versioned JSON (schema 2), 3 slots plus autosave every 13 weeks, export and import, validation, a v1→v2 migration, and clear errors for corrupt or newer saves.
 
+## Added in Milestone 7 (so far)
+- **Real Lagos geography (compressed).** Mainland districts sit next to their real neighbours: Surulere, Yaba, Akoka (UNILAG), Apapa, Ebute Metta (Oyingbo Market, Iddo Motor Park) and Makoko on the lagoon shore.
+  - Lagos Island lies south-east across the harbour, with Ikoyi east of it, Victoria Island south (with Bar Beach and Eko Atlantic) and the Lekki peninsula running east.
+  - Third Mainland Bridge runs from Oworonshoki down the lagoon past Makoko to Lagos Island, with a Yaba ramp. Eko Bridge and the Lekki–Ikoyi Link Bridge (cable-stayed) are in place. Third Mainland north, Third Mainland south and Eko Bridge carry traffic.
+  - Labels name Ikeja, Maryland, Oshodi, Mushin, Ikorodu (across the lagoon) and Murtala Muhammed Airport.
+- **Transport.** BRT median stations with pedestrian footbridges on Herbert Macaulay Way. An elevated rail viaduct over Murtala Muhammed Way, with Yaba and Ebute Metta Junction stations and two trains shuttling to Lagos Island. An airport at Ikeja with a runway, terminal, control tower and planes taking off.
+- **Go-slow.** Car-following queues, congestion-driven junction holds, about twice as many vehicles, and larger danfos, kekes and okadas.
+- **Police checkpoints and agberos on the roads.** Their number per district follows simulated harassment and extortion, so policies visibly clear them. Vehicles stop at checkpoints.
+- **Realistic people.** A smooth human figure kit with heads, hair, arms, hands and shoes, at real proportions. Outfits include shirt and trousers, agbada, buba with wrapper and gele, jeans with braids, school uniform, police uniform and agbero singlet. Figures have walking and idle animation.
+- **Build roads.** Drag from a street across empty land or vacant plots, priced per segment and delivered through the normal works process.
+- **Build homes and businesses.** Bungalows, duplexes, blocks of flats, bukas, bars and lounges, company offices, hotels, shopping malls and factories. New homes attract households.
+- **Lagosians.** Ten fictional residents whose weeks come from their district's simulated conditions: NEPA outages and generator fuel, estimated billing, agbero levies, checkpoint "roger", go-slow hours, two-years-upfront rent, floods, owambes, phone snatching, clinic queues, fuel queues, jobs won and lost, and okada impoundment. They appear in the People panel and as street-news alerts.
+- **Look inside.** An interior 3D view for homes, clinics, schools, shops and bars, offices and police stations. Light, fans, generators, queues, class sizes, customers and staff all follow the simulation.
+- **Illustrated icons** on the toolbar.
+- **Save schema 3**, with v1→v2→v3 migrations.
+
 ## Tests (actual results on 2026-10-11)
 - `npx tsc -p tsconfig.json --noEmit` passes with no errors.
-- `npm test` passes **38/38** unit tests, covering budget identity and invariants, power and mobility monotonicity, project lifecycle and prerequisites, events, demands, extortion policies, save round-trip, schema migration, corrupt and newer saves, and a full 208-week run with no NaNs.
+- `npm test` passes **42/42** unit tests (now also residents, schema 2→3 migration, road building and new homes), covering budget identity and invariants, power and mobility monotonicity, project lifecycle and prerequisites, events, demands, extortion policies, save round-trip, schema migration, corrupt and newer saves, and a full 208-week run with no NaNs.
 - `npm run smoke` passes **6/6** Playwright tests in Chrome: boot and render, time controls, inspector, build and placement, save/load, events and demands.
 - `npm run build` succeeds (about 1.5 MB JS, 431 kB gzipped).
 
@@ -73,7 +89,7 @@ npm run build      # typecheck + production bundle in dist/
 - Faction standing is mostly informational. Only police standing feeds back into harassment.
 - The okada ban effect applies to whole districts, not specific roads.
 
-## Next milestone (7: Larger Lagos)
+## Next steps
 - Curved road network and player-built roads.
 - More districts (Ikeja, Maryland, Ikorodu, Lagos Island) with inter-district commuting.
 - Mesh merging and LODs for 60 fps.

@@ -56,8 +56,8 @@ void main() {
   vec3 n = normalize(vec3(-(waves(p + vec2(e, 0.0), t) - hc) / e * 0.35, 1.0, -(waves(p + vec2(0.0, e), t) - hc) / e * 0.35));
 
   float lagoon = 1.0 - smoothstep(380.0, 470.0, vWorld.z);
-  vec3 shallow = mix(vec3(0.16, 0.62, 0.60), vec3(0.24, 0.55, 0.42), lagoon);
-  vec3 mid = mix(vec3(0.03, 0.40, 0.55), vec3(0.08, 0.40, 0.42), lagoon);
+  vec3 shallow = mix(vec3(0.22, 0.78, 0.74), vec3(0.24, 0.62, 0.52), lagoon * 0.6);
+  vec3 mid = mix(vec3(0.02, 0.45, 0.62), vec3(0.06, 0.42, 0.50), lagoon * 0.6);
   vec3 deepC = mix(vec3(0.01, 0.13, 0.30), vec3(0.03, 0.22, 0.30), lagoon);
   vec3 col = mix(shallow, mid, smoothstep(0.0, 2.2, depth));
   col = mix(col, deepC, smoothstep(2.2, 11.0, depth));
