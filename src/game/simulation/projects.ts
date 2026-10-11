@@ -15,6 +15,8 @@ export interface ProjectRequest {
   targetBuildingId?: string;
   placement?: { i: number; j: number };
   discount?: number;
+  /** Cells for a new road. */
+  cells?: [number, number][];
 }
 
 export interface ProjectPreview {
@@ -95,14 +97,49 @@ function effectiveProcurementWeeks(state: GameState, def: ProjectDef): number {
   return Math.ceil(base + JURISDICTION_INFO[def.jurisdiction].extraWeeks);
 }
 
+/** Validate a road path. Existing road cells are free to cross; new cells must be empty land or vacant plots. */
+export function validateRoad(state: GameState, path: [number, number][]): { newCells: [number, number][]; errors: string[] } {
+  const occ = buildOccupancy(state.buildings);
+  const byId = new Map(state.buildings.map((b) => [b.id, b]));
+  const pending = new Set(state.projects.filter((p) => p.cells && (p.stage === 'procurement' || p.stage === 'construction')).flatMap((p) => p.cells!.map(([a, b]) => `${a},${b}`)));
+  const newCells: [number, number][] = [];
+  for (const [i, j] of path) {
+    if (i < 0 || j < 0 || i >= GRID || j >= GRID) return { newCells, errors: ['The road leaves the district.'] };
+    const k = cellAt(state.grid, i, j);
+    if (k === 'road' || k === 'arterial') continue;
+    if (k === 'water' || k === 'canal') return { newCells, errors: ['Roads cannot cross water or the canal here.'] };
+    if (k === 'park') return { newCells, errors: ['Parks and playing fields are protected.'] };
+    if (pending.has(`${i},${j}`)) return { newCells, errors: ['Part of this route is already being built.'] };
+    const o = occ[j * GRID + i];
+    if (o && byId.get(o)?.kind !== 'vacant') return { newCells, errors: ['The route runs through a building. Roads may only use empty land or vacant plots, so no one is displaced.'] };
+    newCells.push([i, j]);
+  }
+  if (!newCells.length) return { newCells, errors: ['Drag across empty land or vacant plots.'] };
+  const touches = newCells.some(([i, j]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => isRoadCell(state.grid, i + a, j + b)));
+  if (!touches) return { newCells, errors: ['A new road must connect to an existing street.'] };
+  return { newCells, errors: [] };
+}
+
+function isRoadCell(grid: string, i: number, j: number) {
+  const k = cellAt(grid, i, j);
+  return k === 'road' || k === 'arterial';
+}
+
 export function previewProject(state: GameState, req: ProjectRequest): ProjectPreview {
   const def = PROJECT_BY_ID[req.defId];
   const errors: string[] = [];
   const warnings: string[] = [];
   let district: DistrictId | null = req.district ?? null;
   let cells: [number, number][] = [];
+  let costMultiplier = 1;
 
-  if (def.mode === 'upgrade') {
+  if (def.id === 'new_road') {
+    const r = validateRoad(state, req.cells ?? []);
+    errors.push(...r.errors);
+    cells = r.newCells;
+    costMultiplier = Math.max(1, r.newCells.length);
+    district = r.newCells.length ? districtAt(r.newCells[0][0], r.newCells[0][1]) : null;
+  } else if (def.mode === 'upgrade') {
     const target = state.buildings.find((b) => b.id === req.targetBuildingId);
     if (!target) errors.push('Select a building to upgrade.');
     else {
@@ -137,7 +174,7 @@ export function previewProject(state: GameState, req: ProjectRequest): ProjectPr
   }
 
   const discount = req.discount ?? 0;
-  const totalCost = def.cost * (1 - discount);
+  const totalCost = def.cost * (1 - discount) * costMultiplier;
   const localCost = totalCost * (1 - def.costShare);
   const deposit = def.procurementWeeks === 0 ? localCost : localCost * DEPOSIT_SHARE;
   const funds = availableFunds(state);
@@ -201,6 +238,7 @@ export function startProject(state: GameState, req: ProjectRequest, rng: Rng): {
   };
   state.finance.treasury -= preview.deposit;
 
+  if (def.id === 'new_road') project.cells = preview.cells;
   if (def.mode === 'place' && req.placement && def.placeKind) {
     const cells = new Set(preview.cells.map(([x, y]) => `${x},${y}`));
     state.buildings = state.buildings.filter(
@@ -326,6 +364,14 @@ export function completeProject(state: GameState, p: Project, rng: Rng) {
   const d = state.districts[p.district];
   const target = p.targetBuildingId ? state.buildings.find((b) => b.id === p.targetBuildingId) : undefined;
   const created = p.createdBuildingId ? state.buildings.find((b) => b.id === p.createdBuildingId) : undefined;
+  if (p.cells?.length) {
+    const set = new Set(p.cells.map(([a, b]) => `${a},${b}`));
+    state.buildings = state.buildings.filter((b) => !(b.kind === 'vacant' && set.has(`${b.i},${b.j}`)));
+    const chars = state.grid.split('');
+    for (const [i, j] of p.cells) chars[j * GRID + i] = 'r';
+    state.grid = chars.join('');
+    d.roadCapacity *= 1 + 0.03 * p.cells.length * benefit;
+  }
   for (const e of def.completion) {
     switch (e.kind) {
       case 'capacityMultiplier':
@@ -346,6 +392,9 @@ export function completeProject(state: GameState, p: Project, rng: Rng) {
         if (created) {
           created.status = 'active';
           created.condition = 1;
+          // New homes fill with households moving in from elsewhere in Lagos.
+          const kd = BUILDINGS[created.kind];
+          if (kd.housing > 0) for (const g of ['low', 'middle', 'high'] as const) d.households[g] += kd.housing * kd.groupMix[g] * 0.85;
         }
         break;
       case 'junction':

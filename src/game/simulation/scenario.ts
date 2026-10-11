@@ -130,15 +130,17 @@ export function createInitialState(scenarioId = 'lagos_transformation', seedOver
   calibrate(state);
 
   // Two passes so employment-driven trip demand settles before the baseline.
+  // Employment, trips and congestion feed back on each other: iterate to a stable starting point.
   state.metrics = computeMetrics(state);
-  calibrateRoads(state);
-  state.metrics = computeMetrics(state);
-  state.metrics = computeMetrics(state);
+  for (let k = 0; k < 3; k++) {
+    calibrateRoads(state);
+    for (let n = 0; n < 8; n++) state.metrics = computeMetrics(state);
+  }
   for (const id of DISTRICT_IDS) {
     const m = state.metrics.districts[id];
     state.districts[id].businessHealth = clamp(0.32 + 0.36 * m.powerReliability + 0.2 * clamp(1.7 - m.travelTimeIndex, 0, 1) - 0.022, 0.1, 1);
   }
-  state.metrics = computeMetrics(state);
+  for (let n = 0; n < 8; n++) state.metrics = computeMetrics(state);
 
   // Calibrate transfers so the inherited budget is roughly balanced.
   const ledger = computeLedger(state, state.metrics, { construction: 0, leakage: 0, eventCosts: 0 });

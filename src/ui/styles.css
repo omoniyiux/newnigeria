@@ -346,3 +346,7 @@ table.data th { color: #7a6a4c; }
 .ribbon-title { margin: 0 auto; padding: 8px 40px; background: linear-gradient(180deg, #f6dc8a, #d9a63a); border: 2px solid #8a6219; border-radius: 4px; text-align: center; font-family: Georgia, serif; font-size: 22px; font-weight: 700; color: #2a1f08; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
 .reward { display: flex; gap: 8px; align-items: center; font-size: 13.5px; padding: 3px 0; }
 .reward .star { width: 20px; height: 20px; display: grid; place-items: center; background: #d9a63a; color: #fff; border-radius: 3px; font-size: 12px; }
+.place-label { position: absolute; left: 0; top: 0; pointer-events: none; text-align: center; white-space: nowrap; will-change: transform; opacity: 0; }
+.place-label b { display: block; font-family: Georgia, serif; font-size: 13px; font-weight: 700; color: #fff8e6; letter-spacing: 0.04em; text-shadow: 0 1px 2px #000, 0 0 10px rgba(0,0,0,0.6); }
+.place-label.big b { font-size: 18px; text-transform: uppercase; letter-spacing: 0.12em; }
+.place-label span { display: block; font-size: 11px; color: #f2e6c8; text-shadow: 0 1px 2px #000; }

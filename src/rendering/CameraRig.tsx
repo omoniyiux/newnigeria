@@ -49,6 +49,7 @@ export function CameraRig() {
       ly = e.clientY;
       if (Math.hypot(e.clientX - sx, e.clientY - sy) > 5) dragState.moved = true;
       if (!dragState.moved) return;
+      if (button === 0 && useGame.getState().placement?.defId === 'new_road') return;
       if (button === 0) {
         const k = cameraState.distance * 0.0021;
         const c = Math.cos(cameraState.goalYaw), s = Math.sin(cameraState.goalYaw);

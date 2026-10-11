@@ -853,7 +853,79 @@ const vacant: Builder = (g, lw, ld, v) => {
   sign(g, 2.2, 1.0, -1.94, 1.6, 0.6, civicSignUV('plot'));
 };
 
+const restaurant: Builder = (g, lw, ld, v) => {
+  pave(g, lw, ld, 0x9a8d78);
+  const x0 = -2.8, x1 = 2.8, z0 = -2.8, z1 = 0.6;
+  g.box(x0, 0, z0, x1, 2.6, z1, 0xffffff, PART.wall);
+  g.facadeQuad(0, x0, z0, x1, z1, -2.2, 0, 0.6, 2.0, C.winDark, PART.fixed);
+  g.facadeQuad(0, x0, z0, x1, z1, 1.2, 0.9, 2.4, 1.8, C.glass, PART.glass);
+  g.leanTo(x0 - 0.2, z1, x1 + 0.2, z1 + 2.2, 2.6, 2.1, v ? 0x1f8a55 : 0xc8372d, PART.fixed);
+  for (const x of [x0, 0, x1]) g.cbox(x, 0, z1 + 2.1, 0.1, 2.1, 0.1, C.steel);
+  sign(g, 0, 2.62, z1 + 0.06, 4.2, 0.8, civicSignUV('buka'));
+  for (let k = 0; k < 3; k++) {
+    const tx = -2 + k * 2;
+    g.cbox(tx, 0, z1 + 1.2, 1.0, 0.75, 0.7, 0xe8e2d6);
+    plasticChairs(g, tx - 0.55, z1 + 1.9, 2, k + v);
+  }
+  // cooking pots and smoke-blackened hearth at the side
+  g.cbox(x1 + 0.9, 0, -1.2, 1.2, 0.5, 1.2, 0x3a3530);
+  g.cyl(x1 + 0.9, 0.5, -1.2, 0.45, 0.5, 8, 0x8a8f94);
+  g.hip(x0, z0, x1, z1, 2.6, 0.9, 0xffffff, PART.roof, 0.3);
+};
+
+const bar: Builder = (g, lw, ld, v) => {
+  pave(g, lw, ld, 0x8e8b86);
+  const x0 = -2.6, x1 = 2.6, z0 = -2.8, z1 = 0.2;
+  g.box(x0, 0, z0, x1, 2.8, z1, v ? 0x2b2b3a : 0x3a2a2a);
+  g.box(x0 - 0.05, 2.3, z1 - 0.02, x1 + 0.05, 2.45, z1 + 0.05, 0xf2c230, PART.lamp);
+  g.facadeQuad(0, x0, z0, x1, z1, -1.8, 0, 1.8, 2.0, 0x6a3a7a, PART.glass);
+  sign(g, 0, 2.85, z1 + 0.06, 4, 0.8, civicSignUV('bar'));
+  g.box(x0, 2.8, z0, x1, 3.0, z1, 0x444444);
+  // outdoor seating, umbrellas and a big screen for football
+  for (let k = 0; k < 2; k++) {
+    umbrella(g, -1.6 + k * 3.2, 1.8, 1.2, 2.2, k ? 0xc8372d : 0xf2c230, 0xffffff);
+    g.cbox(-1.6 + k * 3.2, 0, 1.8, 0.9, 0.72, 0.9, 0xe8e2d6);
+    plasticChairs(g, -2.2 + k * 3.2, 2.6, 2, k + 3);
+  }
+  g.cbox(2.8, 0, -1.0, 0.12, 2.4, 0.12, C.steel);
+  g.box(2.6, 1.6, -2.2, 2.75, 2.8, 0.2, 0x111111);
+  g.box(2.56, 1.7, -2.1, 2.6, 2.7, 0.1, 0x2f6fa8, PART.glass);
+};
+
+const hotel: Builder = (g, lw, ld) => {
+  pave(g, lw, ld, C.paving);
+  const x0 = -lw / 2 + 0.8, x1 = lw / 2 - 0.8, z0 = -ld / 2 + 0.6, z1 = ld / 2 - 2.0;
+  const floors = 6;
+  const h = floors * F + 0.6;
+  g.box(x0, 0, z0, x1, h, z1, 0xf4efe2);
+  for (let f = 1; f < floors; f++) {
+    g.box(x0 + 0.3, f * F + 0.6 - 0.08, z1, x1 - 0.3, f * F + 0.6 + 0.04, z1 + 0.7, 0xffffff);
+    railing(g, x0 + 0.3, x1 - 0.3, z1 + 0.68, f * F + 0.64, 0x9fc6d8);
+  }
+  g.windows(x0, z0, x1, z1, 0.6, floors, F, 1.3, 0.9, 1.0, C.glassBlue, PART.glass);
+  g.box(-2.4, 0, z1, 2.4, 2.6, z1 + 1.8, C.glassBlue, PART.glass);
+  g.box(-2.8, 2.6, z1, 2.8, 2.8, z1 + 2.4, 0x1f3a5f);
+  sign(g, 0, h + 0.1, z1 + 0.06, 5, 1.0, civicSignUV('hotel'));
+  g.box(x0 - 0.05, h, z0 - 0.05, x1 + 0.05, h + 0.4, z1 + 0.05, 0x1f3a5f);
+  for (const x of [-4, 4]) flag(g, x, ld / 2 - 0.6, 5.5);
+};
+
+const mall: Builder = (g, lw, ld) => {
+  pave(g, lw, ld, 0x4a4a4c, 0.06);
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 8; c++) g.box(-lw / 2 + 1.5 + c * 2.4, 0.06, ld / 2 - 5 + r * 2.4, -lw / 2 + 1.6 + c * 2.4, 0.08, ld / 2 - 3.2 + r * 2.4, 0xf0f0f0);
+  const x0 = -lw / 2 + 1, x1 = lw / 2 - 1, z0 = -ld / 2 + 1, z1 = ld / 2 - 7;
+  g.box(x0, 0, z0, x1, 7.5, z1, 0xf0ebe0);
+  g.facadeQuad(0, x0, z0, x1, z1, x0 + 1, 0.4, x1 - 1, 6.4, C.glassBlue, PART.glass);
+  g.box(x0 - 0.3, 7.2, z0 - 0.3, x1 + 0.3, 8.2, z1 + 0.3, 0x7b2f86);
+  g.box(-4, 7.5, -4, 4, 11, 2, 0x8fb8d0, PART.glass);
+  sign(g, 0, 8.3, z1 + 0.32, 9, 1.8, civicSignUV('mall'));
+  g.box(-3, 0, z1, 3, 4.2, z1 + 2.4, 0xf0ebe0);
+  for (let k = 0; k < 4; k++) g.cbox(x0 + 2 + k * 2.6, 7.5, z0 + 2, 1.6, 0.9, 1.6, 0x9a9a9a);
+  for (let k = 0; k < 6; k++) minibus(g, -lw / 2 + 3 + k * 3, ld / 2 - 1.6, Math.PI / 2);
+};
+
 export const MODEL_BUILDERS: Record<BuildingKind, Builder> = {
+  restaurant, bar, hotel, mall,
   bungalow, faceMe, duplex, walkup, mixedUse, estateHouse, apartment, tower, stilt,
   shopRow, kiosk, office, bank, petrol, market, warehouse, factory, port,
   school, clinic, healthPost, church, mosque, secretariat, police,
@@ -900,6 +972,9 @@ export function modelHeight(kind: BuildingKind, variant: number): number {
     case 'warehouse': return 5.9;
     case 'transformer': case 'substation': return 6.5;
     case 'vacant': return 1.2;
+    case 'hotel': return 11;
+    case 'mall': return 11;
+    case 'restaurant': case 'bar': return 3.6;
     case 'stilt': return 3.9;
     default: return 3;
   }

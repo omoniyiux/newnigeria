@@ -41,6 +41,8 @@ function sitesFor(game: GameState): { sites: Site[]; works: Works[] } {
       const full = modelHeight(b.kind, visualVariant(b)) + 0.6;
       const h = p.createdBuildingId ? Math.max(0.8, full * projectProgress(p) + 1) : full;
       sites.push({ key: p.id, x, z, w: b.w * CELL, d: b.d * CELL, h, crane: b.w * b.d >= 2 || full > 6, stage: p.stage });
+    } else if (p.cells?.length) {
+      works.push({ key: p.id, cells: p.cells });
     } else if (def.mode === 'program' && p.stage === 'construction') {
       const cells: [number, number][] = [];
       const want = def.category === 'resilience' || def.category === 'housing' ? 5 : 4;

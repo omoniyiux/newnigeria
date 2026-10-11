@@ -15,35 +15,49 @@ export interface TerrainData {
   hillAt: (x: number, z: number) => number;
 }
 
-export const ISLAND = { cx: 470, cz: 30, rx: 150, rz: 210 };
+/** Real Lagos geography, compressed: islands south-east of the mainland district. */
+export const LAGOS_ISLAND = { cx: 232, cz: 238, rx: 80, rz: 58 };
+export const IKOYI = { cx: 382, cz: 210, rx: 62, rz: 54 };
+export const VI = { cx: 330, cz: 352, rx: 125, rz: 46 };
+export const LEKKI = { x0: 430, x1: 760, north: 296, south: 404 };
+export const EKO_ATLANTIC = { x0: 200, x1: 300, z0: 392, z1: 438 };
+/** Centre of the island skyline (Ikoyi/VI/Lagos Island), used by scenery. */
+export const ISLAND = { cx: 320, cz: 270, rx: 150, rz: 120 };
 export const BRIDGE_ROW_Z = 24 * 7 - HALF + 3.5;
 
+const inEllipse = (x: number, z: number, e: { cx: number; cz: number; rx: number; rz: number }, wobble: number) =>
+  ((x - e.cx) / e.rx) ** 2 + ((z - e.cz) / e.rz) ** 2 < 1 + wobble;
+
+export function onIslands(x: number, z: number): boolean {
+  return inEllipse(x, z, LAGOS_ISLAND, 0) || inEllipse(x, z, IKOYI, 0) || inEllipse(x, z, VI, 0) || (x > LEKKI.x0 && x < LEKKI.x1 && z > LEKKI.north && z < LEKKI.south);
+}
+
 function analyticLand(x: number, z: number, n: (x: number, y: number) => number): boolean {
-  const nx = n(x * 0.006, z * 0.006);
-  // Mainland: south coast and east coast with wobble.
-  const coastZ = 150 + 22 * n(x * 0.004 + 3, 1.7) + 8 * nx;
-  const eastCoast = 152 + 26 * n(z * 0.005, 9.1) + 6 * nx;
-  const northShelf = -96 + 30 * n(x * 0.005, 4.2);
-  let mainland = z < coastZ && !(x > eastCoast && z > northShelf);
-  if (x > 150 && z < northShelf) mainland = true;
-  // Barrier strip with Atlantic beach.
-  const barrierA = 370 + 18 * n(x * 0.003, 6.6);
-  const barrierB = 440 + 14 * n(x * 0.004, 2.2);
-  const barrier = z > barrierA && z < barrierB;
-  // Island skyline across the lagoon.
-  const dx = (x - ISLAND.cx) / ISLAND.rx;
-  const dz = (z - ISLAND.cz) / ISLAND.rz;
-  const island = dx * dx + dz * dz < 1 + 0.18 * n(x * 0.01, z * 0.01);
-  // Islets in the lagoon.
+  const w = n(x * 0.01, z * 0.01);
+  // Mainland: west and north of the district. The lagoon runs along its east side;
+  // the far north-east shore is the Ikorodu side of the lagoon.
+  const eastCoast = 156 + 14 * n(z * 0.006, 9.1);
+  const southCoast = 150 + 16 * n(x * 0.005 + 3, 1.7);
+  const ikoroduShore = -390 + 30 * n(x * 0.004, 4.2);
+  let mainland = x < eastCoast && z < southCoast;
+  if (z < ikoroduShore) mainland = true;
+  // Western coastal strip beyond the harbour (towards Badagry), facing the Atlantic.
+  const strip = x < 150 && z > 395 + 10 * n(x * 0.004, 6.6) && z < 455 + 12 * n(x * 0.004, 2.2);
+  // Islands.
+  const lagosIsland = inEllipse(x, z, LAGOS_ISLAND, 0.12 * w);
+  const ikoyi = inEllipse(x, z, IKOYI, 0.12 * w) && !(x > 306 && x < 318);
+  const vi = inEllipse(x, z, VI, 0.08 * w);
+  const lekki = x > LEKKI.x0 && x < LEKKI.x1 && z > LEKKI.north + 12 * n(x * 0.01, 3.3) && z < LEKKI.south + 6 * n(x * 0.02, 1.1);
+  const ekoAtlantic = x > EKO_ATLANTIC.x0 && x < EKO_ATLANTIC.x1 && z > EKO_ATLANTIC.z0 && z < EKO_ATLANTIC.z1;
+  // Five Cowrie Creek between Ikoyi/Lagos Island and Victoria Island.
+  const creek = z > 286 && z < 300 && x > 180 && x < 450;
+  // Small islands out in the Atlantic for the vista.
   const islets: [number, number, number][] = [
-    [-70, 270, 34], [230, 260, 26], [610, 330, 40], [-330, 300, 50], [120, 330, 18],
+    [-420, 560, 70], [-120, 600, 45], [520, 600, 70], [700, 520, 40], [-620, 640, 55], [60, 290, 22], [560, 120, 30], [640, -60, 40],
   ];
   let islet = false;
-  for (const [cx, cz, r] of islets) {
-    const d = Math.hypot(x - cx, z - cz);
-    if (d < r * (1 + 0.25 * n(x * 0.03, z * 0.03))) islet = true;
-  }
-  return mainland || barrier || island || islet;
+  for (const [cx, cz, r] of islets) if (Math.hypot(x - cx, z - cz) < r * (1 + 0.25 * n(x * 0.03, z * 0.03))) islet = true;
+  return (mainland || strip || lagosIsland || ikoyi || (vi && !creek) || lekki || ekoAtlantic || islet) && !(creek && !lekki && !ekoAtlantic);
 }
 
 export function buildTerrain(grid: string, seed = 7): TerrainData {
@@ -103,12 +117,12 @@ export function buildTerrain(grid: string, seed = 7): TerrainData {
 
   const hill = (x: number, z: number) => {
     const dCity = Math.max(Math.abs(x) - HALF, Math.abs(z) - HALF, 0);
-    const ramp = smooth(30, 260, dCity);
+    const ramp = smooth(24, 170, dCity);
     const ridge = 1 - Math.abs(noise(x * 0.004 + 11, z * 0.004 - 3));
-    const base = (fbm(x * 0.0045, z * 0.0045, 5) * 0.5 + 0.5) * 26 + ridge * ridge * 22;
+    const base = (fbm(x * 0.0045, z * 0.0045, 5) * 0.5 + 0.5) * 34 + ridge * ridge * 30;
     // Escarpments: abrupt steps give rocky outcrops and cliffs.
     const step = noise(x * 0.006 - 9, z * 0.006 + 4) * 0.5 + 0.5;
-    const cliff = smooth(0.56, 0.6, step) * 11 + smooth(0.72, 0.75, step) * 8;
+    const cliff = smooth(0.52, 0.56, step) * 14 + smooth(0.68, 0.71, step) * 12;
     return (base + cliff) * ramp;
   };
 
@@ -125,8 +139,9 @@ export function buildTerrain(grid: string, seed = 7): TerrainData {
         if (inCity) h = GROUND_Y;
         else {
           const beach = smooth(0, 18, s);
-          const isBarrier = z > 330;
-          const hl = isBarrier ? 0 : hill(x, z) * smooth(12, 70, s);
+          const isBarrier = (z > 330 && z < 470) || onIslands(x, z) || (x > 150 && z > -380 && z < 420);
+          const islandHill = z >= 470 ? (noise(x * 0.02, z * 0.02) * 0.5 + 0.7) * smooth(6, 40, s) * 26 : 0;
+          const hl = isBarrier ? 0 : z >= 470 ? islandHill : hill(x, z) * smooth(12, 70, s);
           h = 0.15 + beach * 0.5 + hl + noise(x * 0.05, z * 0.05) * 0.15 * beach;
           // Blend to the flat city edge.
           const dCity = Math.max(Math.abs(x) - HALF, Math.abs(z) - HALF);
@@ -134,7 +149,7 @@ export function buildTerrain(grid: string, seed = 7): TerrainData {
         }
       } else {
         const ocean = z > 430 ? smooth(430, 520, z) : 0;
-        h = -1.0 + s * 0.17 - ocean * 10;
+        h = -1.0 + s * 0.17 - ocean * 10 * Math.min(1, -s / 45);
         h = Math.max(h, -15);
       }
       heights[k] = h;

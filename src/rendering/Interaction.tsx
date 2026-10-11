@@ -45,6 +45,12 @@ export function Interaction({ layer }: { layer: BuildingLayer }) {
       if (dragState.down && dragState.moved) return;
       const st = useGame.getState();
       const { sel, cell } = resolve(e);
+      if (st.placement?.defId === 'new_road') {
+        if (st.placement.start && cell) st.setRoadDrag(st.placement.start, { i: cell[0], j: cell[1] });
+        else st.setPlacementCell(cell ? { i: cell[0], j: cell[1] } : null);
+        st.setHover(null);
+        return;
+      }
       if (st.placement) {
         const def = PROJECT_BY_ID[st.placement.defId];
         const [w, d] = def.footprint ?? [1, 1];
@@ -54,7 +60,18 @@ export function Interaction({ layer }: { layer: BuildingLayer }) {
       }
       st.setHover(sel);
     };
+    const onDown = (e: PointerEvent) => {
+      const st = useGame.getState();
+      if (st.placement?.defId !== 'new_road' || e.button !== 0) return;
+      const { cell } = resolve(e);
+      if (cell) st.setRoadDrag({ i: cell[0], j: cell[1] }, { i: cell[0], j: cell[1] });
+    };
     const onUp = (e: PointerEvent) => {
+      const st0 = useGame.getState();
+      if (st0.placement?.defId === 'new_road' && e.button === 0) {
+        if (st0.placement.path?.length) st0.confirmRoad();
+        return;
+      }
       if (dragState.moved) return;
       const st = useGame.getState();
       if (e.button === 2) {
@@ -79,11 +96,13 @@ export function Interaction({ layer }: { layer: BuildingLayer }) {
       }
     };
     el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerdown', onDown);
     el.addEventListener('pointerup', onUp);
     el.addEventListener('pointerleave', onLeave);
     window.addEventListener('keydown', onKey);
     return () => {
       el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerdown', onDown);
       el.removeEventListener('pointerup', onUp);
       el.removeEventListener('pointerleave', onLeave);
       window.removeEventListener('keydown', onKey);

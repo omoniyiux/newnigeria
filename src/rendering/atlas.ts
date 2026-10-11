@@ -44,6 +44,10 @@ export const CIVIC_SIGNS = {
   church: ['GRACE', 'ASSEMBLY', '#ffffff', '#3a2a6a'],
   plot: ['PLOT', 'AVAILABLE', '#ffffff', '#b0361e'],
   bankB: ['COASTLINE', 'BANK', '#e56a12', '#fff'],
+  buka: ['IYA OYO BUKA', 'AMALA • JOLLOF', '#c8372d', '#ffe9a8'],
+  bar: ['CHILL SPOT', 'LOUNGE • SUYA', '#1c1c1c', '#f2c230'],
+  hotel: ['EKO HAVEN', 'HOTEL & SUITES', '#1f3a5f', '#f2d478'],
+  mall: ['LAGOS MALL', 'SHOP • EAT • CINEMA', '#7b2f86', '#fff'],
 } as const;
 
 export type CivicSign = keyof typeof CIVIC_SIGNS;

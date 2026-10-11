@@ -8,15 +8,15 @@ const SIDEWALK = 0.95;
 
 function roadColor(cond: number, local: boolean, underserved: boolean): number {
   if (local && underserved && cond < 0.4) return 0x8f6a48; // laterite lane
-  const good = new THREE.Color(0x45484c);
-  const poor = new THREE.Color(0x6e685e);
+  const good = new THREE.Color(0x5b5e62);
+  const poor = new THREE.Color(0x7a746a);
   return good.lerp(poor, Math.max(0, Math.min(1, (0.85 - cond) / 0.6))).getHex();
 }
 
 export function roadConditionKey(state: GameState): string {
   return Object.values(state.districts)
     .map((d) => Math.round(d.roadCondition * 12))
-    .join(',') + state.grid.length;
+    .join(',') + state.grid;
 }
 
 /** Build the full road network mesh for the current grid and district road conditions. */

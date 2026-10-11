@@ -4,7 +4,7 @@ import { DISTRICTS } from '../../game/content/districts';
 import { PROJECT_BY_ID } from '../../game/content/projects';
 import { SCENARIOS } from '../../game/config/scenario';
 import { useGame } from '../../game/state/gameStore';
-import { validatePlacement, previewProject } from '../../game/simulation/projects';
+import { validatePlacement, validateRoad, previewProject } from '../../game/simulation/projects';
 import { pointerInfo } from '../../rendering/Interaction';
 import { OVERLAY_INFO } from '../../rendering/overlay';
 import { DEMAND_BY_ID } from '../../game/content/demands';
@@ -103,6 +103,17 @@ export function HoverTooltip() {
     const id = window.setInterval(() => force((n) => n + 1), 60);
     return () => window.clearInterval(id);
   }, []);
+  if (placement?.defId === 'new_road') {
+    if (!placement.cell) return null;
+    const path = placement.path?.length ? placement.path : [[placement.cell.i, placement.cell.j] as [number, number]];
+    const r = validateRoad(game, path);
+    return (
+      <div className="tooltip glass" style={{ left: pointerInfo.x + 18, top: pointerInfo.y + 18 }}>
+        <b>{r.errors.length ? 'Cannot build this road' : `${r.newCells.length} new segment${r.newCells.length === 1 ? '' : 's'} · ${naira(r.newCells.length * PROJECT_BY_ID.new_road.cost)}`}</b>
+        <span>{r.errors[0] ?? 'Release to approve'}</span>
+      </div>
+    );
+  }
   if (placement) {
     if (!placement.cell) return null;
     const def = PROJECT_BY_ID[placement.defId];
@@ -143,6 +154,16 @@ export function PlacementBar() {
   if (!placement) return null;
   const def = PROJECT_BY_ID[placement.defId];
   const p = previewProject(game, { defId: def.id, placement: placement.cell ?? { i: -9, j: -9 } });
+  if (def.id === 'new_road')
+    return (
+      <div className="placing glass" data-testid="placement-bar">
+        <Icon name="mobility" size={18} color="#1f8a55" />
+        <span>
+          <b>New road</b> · {naira(def.cost)} per segment. Press on a street and drag across empty land or vacant plots; release to approve.
+        </span>
+        <button className="btn small" onClick={cancel}>Done <span className="kbd">Esc</span></button>
+      </div>
+    );
   return (
     <div className="placing glass" data-testid="placement-bar">
       <Icon name="build" size={18} color="#2fbf71" />

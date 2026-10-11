@@ -216,6 +216,30 @@ export const BUILDINGS: Record<BuildingKind, BuildingDef> = {
     jurisdiction: 'state', variants: 1,
     description: 'Public rental flats with capped rents, allocated to low and middle income households.',
   },
+  restaurant: {
+    kind: 'restaurant', label: 'Buka and restaurant', category: 'commercial', footprint: [1, 1],
+    housing: 0, groupMix: NONE, jobs: 14, informal: true, service: 'none', opCost: 0,
+    jurisdiction: 'local', variants: 2,
+    description: 'Amala, jollof, pepper soup and swallow. Office workers queue at lunchtime.',
+  },
+  bar: {
+    kind: 'bar', label: 'Bar and lounge', category: 'commercial', footprint: [1, 1],
+    housing: 0, groupMix: NONE, jobs: 10, informal: true, service: 'none', opCost: 0,
+    jurisdiction: 'local', variants: 2,
+    description: 'Cold drinks, suya, Afrobeats and football on the big screen. Busiest on Friday nights.',
+  },
+  hotel: {
+    kind: 'hotel', label: 'Hotel', category: 'commercial', footprint: [2, 1],
+    housing: 0, groupMix: NONE, jobs: 70, informal: false, service: 'none', opCost: 0,
+    jurisdiction: 'local', variants: 1,
+    description: 'Business travellers and wedding guests. Needs reliable power to keep its rating.',
+  },
+  mall: {
+    kind: 'mall', label: 'Shopping mall', category: 'commercial', footprint: [3, 3],
+    housing: 0, groupMix: NONE, jobs: 420, informal: false, service: 'none', opCost: 0,
+    jurisdiction: 'local', variants: 1,
+    description: 'Supermarket, cinema, food court and phone shops under one roof, with parking and generators.',
+  },
   vacant: {
     kind: 'vacant', label: 'Vacant plot', category: 'vacant', footprint: [1, 1],
     housing: 0, groupMix: NONE, jobs: 0, informal: false, service: 'none', opCost: 0,

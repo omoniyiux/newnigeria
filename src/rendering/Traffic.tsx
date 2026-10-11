@@ -96,7 +96,10 @@ interface Agent {
   yaw: number;
 }
 
-const MAX = 340;
+const MAX = 760;
+// Visual scale per type so danfos, kekes and okadas read clearly from the strategy camera.
+const SCALE = [1.15, 1.3, 1.2, 1.4, 1.55, 1.15];
+const LENGTH = [2.6, 3.4, 7.0, 2.0, 1.6, 6.0];
 
 export function Traffic({ terrain }: { terrain: TerrainData }) {
   const grid = useGame((s) => s.game!.grid);
@@ -146,8 +149,10 @@ export function Traffic({ terrain }: { terrain: TerrainData }) {
     return 0;
   };
 
+  const arterialNodes = useMemo(() => nodes.filter(([i, j]) => cellAt(grid, i, j) === 'arterial'), [nodes, grid]);
   const spawn = (): Agent => {
-    const [i, j] = nodes[Math.floor(rng.current.next() * nodes.length)];
+    const pool = rng.current.chance(0.6) && arterialNodes.length ? arterialNodes : nodes;
+    const [i, j] = pool[Math.floor(rng.current.next() * pool.length)];
     const nb = neighbours(i, j);
     const [ni, nj] = nb.length ? nb[Math.floor(rng.current.next() * nb.length)] : [i, j];
     const type = pickType(districtAt(i, j));
@@ -174,16 +179,26 @@ export function Traffic({ terrain }: { terrain: TerrainData }) {
     const quality = st.settings.quality;
     let demand = 0;
     for (const d of Object.values(game.metrics.districts)) demand += d.roadDemand;
-    const target = Math.round(Math.max(60, Math.min(MAX - 20, demand / 75)) * (quality === 'low' ? 0.45 : quality === 'medium' ? 0.75 : 1));
+    const target = Math.round(Math.max(120, Math.min(MAX - 20, demand / 34)) * (quality === 'low' ? 0.45 : quality === 'medium' ? 0.8 : 1));
     const list = agents.current;
     if (list.length < target) for (let k = 0; k < Math.min(6, target - list.length); k++) list.push(spawn());
     else if (list.length > target + 5) list.splice(0, 2);
     const paused = st.speed === 0;
     const occ = occupancy.current;
     occ.clear();
+    // Car following: on each directed edge a vehicle may not close within a car length of the one ahead.
+    const lanes = new Map<string, Agent[]>();
     for (const a of list) if (a.route < 0) {
       const key = `${a.ci},${a.cj}>${a.ni},${a.nj}`;
       occ.set(key, (occ.get(key) ?? 0) + 1);
+      let l = lanes.get(key);
+      if (!l) lanes.set(key, (l = []));
+      l.push(a);
+    }
+    const limit = new Map<Agent, number>();
+    for (const l of lanes.values()) {
+      l.sort((x, y) => y.t - x.t);
+      for (let k = 1; k < l.length; k++) limit.set(l[k], l[k - 1].t - (LENGTH[l[k - 1].type] * 0.5 + LENGTH[l[k].type] * 0.5 + 0.5) / 7);
     }
     const counts = [0, 0, 0, 0, 0, 0];
     const ban = game.policies.okadaBan;
@@ -233,6 +248,8 @@ export function Traffic({ terrain }: { terrain: TerrainData }) {
         const len = 7;
         if (a.wait > 0) a.wait -= dt;
         else a.t += (a.speed * dt * congestion * flow) / len;
+        const lim = limit.get(a);
+        if (lim !== undefined && a.t > lim) a.t = Math.max(a.t - 0.001, Math.min(a.t, lim));
         if (a.t >= 1) {
           const nb = neighbours(a.ni, a.nj).filter(([x, y]) => !(x === a.ci && y === a.cj));
           const exit = routeAt(a.ni, a.nj);
@@ -251,9 +268,12 @@ export function Traffic({ terrain }: { terrain: TerrainData }) {
           }
           const key = `${a.ni},${a.nj}>${next[0]},${next[1]}`;
           const cap = cellAt(grid, a.ni, a.nj) === 'arterial' ? 3 : 2;
-          if ((occ.get(key) ?? 0) >= cap) {
+          const junction = neighbours(a.ni, a.nj).length >= 3;
+          // Go-slow: when the district is congested, junctions hold traffic and queues back up.
+          const hold = junction && tti > 1.2 && rng.current.chance(Math.min(0.85, (tti - 1.1) * 1.4));
+          if ((occ.get(key) ?? 0) >= cap || hold) {
             a.t = 1;
-            a.wait = 0.3 + rng.current.next() * 0.6 * tti;
+            a.wait = hold ? 0.6 + rng.current.next() * 2.4 * (tti - 1) : 0.3 + rng.current.next() * 0.6 * tti;
           } else {
             a.ci = a.ni;
             a.cj = a.nj;
@@ -281,7 +301,8 @@ export function Traffic({ terrain }: { terrain: TerrainData }) {
       const mesh = meshes[a.type];
       const idx = counts[a.type]++;
       q.setFromAxisAngle(up, a.yaw);
-      m4.compose(pos.set(a.x, a.y, a.z), q, one);
+      const sc = SCALE[a.type];
+      m4.compose(pos.set(a.x, a.y, a.z), q, one.set(sc, sc, sc));
       mesh.setMatrixAt(idx, m4);
       mesh.setColorAt(idx, a.type === 0 || a.type === 5 ? col.setHex(a.color) : col.setRGB(1, 1, 1));
     }

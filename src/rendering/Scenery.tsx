@@ -14,20 +14,27 @@ export interface ExternalRoute {
   cell: [number, number];
 }
 
+const BRIDGE_SPLIT = 30;
+
 export function externalRoutes(terrain: TerrainData): ExternalRoute[] {
   const [bx, bz] = cellCenter(45, 24);
+  // Third Mainland Bridge: a ramp off Yaba joins the bridge, which runs south along the
+  // lagoon just off Makoko and lands on Lagos Island.
   const bridge: THREE.Vector3[] = [];
-  const startX = bx + 3.5;
-  const endX = ISLAND.cx - ISLAND.rx + 30;
-  for (let k = 0; k <= 30; k++) {
-    const t = k / 30;
-    const x = startX + (endX - startX) * t;
-    const arch = Math.sin(t * Math.PI) * 7;
-    bridge.push(new THREE.Vector3(x, GROUND_Y + 0.6 + arch, bz));
+  const ctrl: [number, number][] = [[bx + 3.5, bz], [175, bz], [198, 20], [206, 80], [210, 140], [216, 186]];
+  for (let s = 0; s < ctrl.length - 1; s++) {
+    const [x0, z0] = ctrl[s], [x1, z1] = ctrl[s + 1];
+    for (let k = 0; k < 6; k++) {
+      const t = k / 6;
+      bridge.push(new THREE.Vector3(x0 + (x1 - x0) * t, GROUND_Y + 2.2, z0 + (z1 - z0) * t));
+    }
   }
-  for (let k = 1; k <= 8; k++) {
-    const x = endX + k * 14;
-    bridge.push(new THREE.Vector3(x, Math.max(terrain.sample(x, bz), 0.4) + 0.2, bz + Math.sin(k * 0.4) * 6));
+  bridge[0].y = GROUND_Y + 0.6;
+  bridge[1].y = GROUND_Y + 1.4;
+  const BRIDGE_LEN = bridge.length;
+  for (let k = 0; k <= 6; k++) {
+    const x = 216 + k * 6, z = 186 + k * 8;
+    bridge.push(new THREE.Vector3(x, Math.max(terrain.sample(x, z), 0.4) + 0.2, z));
   }
   const [ex, ez] = cellCenter(16, 0);
   const express: THREE.Vector3[] = [];
@@ -45,6 +52,7 @@ export function externalRoutes(terrain: TerrainData): ExternalRoute[] {
     const z = wz - Math.sin(t * 3) * 30 - t * 60;
     west.push(new THREE.Vector3(x, terrain.sample(x, z) + 0.25, z));
   }
+  void BRIDGE_LEN;
   return [
     { id: 'bridge', points: bridge, cell: [45, 24] },
     { id: 'express', points: express, cell: [16, 0] },
@@ -161,6 +169,7 @@ export function Scenery({ terrain }: { terrain: TerrainData }) {
     const routes = externalRoutes(terrain);
     roadRibbon(g, routes[0].points.slice(0, 31), 7.2, true);
     roadRibbon(g, routes[0].points.slice(30), 7.2, false);
+    void BRIDGE_SPLIT;
     roadRibbon(g, routes[1].points, 7.2, false);
     roadRibbon(g, routes[2].points, 7.0, false);
     skyline(g, terrain);

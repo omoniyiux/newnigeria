@@ -220,6 +220,8 @@ export function generateWorld(seed: number): GeneratedWorld {
   b.force('secretariat', 23, 22, 2, 2, 'Yaba LCDA Secretariat');
   b.force('clinic', 27, 14, 2, 2, 'Yaba Primary Health Centre');
   b.force('mosque', 28, 37, 2, 2, 'Oshodi Central Mosque');
+  b.force('mall', 43, 4, 3, 3, 'Lekki Shopping Mall');
+  b.force('hotel', 24, 9, 2, 1, 'Hotel, Commercial Avenue');
 
   // 6. Smaller civic, utility and transport assets.
   const tf: [DistrictId, number, number][] = [

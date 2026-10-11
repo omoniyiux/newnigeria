@@ -21,6 +21,7 @@ import { PostFX } from './PostFX';
 import { StreetProps } from './StreetProps';
 import { LabelProjector } from './LabelProjector';
 import { Outskirts } from './Outskirts';
+import { Landmarks } from './Landmarks';
 
 function Clock() {
   const frames = { n: 0 };
@@ -54,6 +55,7 @@ function SceneContents() {
       <Vegetation terrain={terrain} buildings={buildings} grid={grid} />
       <Scenery terrain={terrain} />
       <Outskirts terrain={terrain} />
+      <Landmarks terrain={terrain} />
       <Traffic terrain={terrain} />
       <Pedestrians buildings={buildings} />
       <Construction />

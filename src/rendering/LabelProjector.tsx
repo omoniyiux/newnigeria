@@ -7,6 +7,7 @@ import { CELL, HALF } from '../game/world/grid';
 import { cameraState } from './cameraState';
 
 export const labelElements = new Map<DistrictId, HTMLElement>();
+export const placeElements = new Map<string, { el: HTMLElement; x: number; y: number; z: number }>();
 const v = new THREE.Vector3();
 
 /** Projects district anchor points to screen space each frame without React re-renders. */
@@ -24,6 +25,13 @@ export function LabelProjector() {
       const visible = v.z < 1 && opacity > 0.02;
       el.style.opacity = visible ? String(opacity) : '0';
       el.style.transform = `translate(-50%, -50%) translate(${((v.x + 1) / 2) * size.width}px, ${((1 - v.y) / 2) * size.height}px)`;
+    }
+    const placeOpacity = Math.min(1, Math.max(0, (cameraState.distance - 110) / 90));
+    for (const p of placeElements.values()) {
+      v.set(p.x, p.y, p.z).project(camera);
+      const on = v.z < 1 && Math.abs(v.x) < 1.2 && Math.abs(v.y) < 1.2;
+      p.el.style.opacity = on ? String(placeOpacity) : '0';
+      p.el.style.transform = `translate(-50%, -50%) translate(${((v.x + 1) / 2) * size.width}px, ${((1 - v.y) / 2) * size.height}px)`;
     }
   });
   return null;

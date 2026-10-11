@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { BUILDINGS } from '../game/content/buildings';
 import { PROJECT_BY_ID } from '../game/content/projects';
 import { useGame } from '../game/state/gameStore';
-import { validatePlacement } from '../game/simulation/projects';
+import { validatePlacement, validateRoad } from '../game/simulation/projects';
 import { CELL, GROUND_Y, HALF } from '../game/world/grid';
 import type { BuildingLayer } from './BuildingLayer';
 import { buildingGeometry } from './buildingModels';
@@ -54,7 +54,34 @@ const ghostOk = new THREE.MeshBasicMaterial({ color: 0x3ad17a, transparent: true
 const ghostBad = new THREE.MeshBasicMaterial({ color: 0xe0503a, transparent: true, opacity: 0.5, depthWrite: false });
 const ghostModel = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, roughness: 0.6 });
 
+function RoadGhost() {
+  const placement = useGame((s) => s.placement);
+  const game = useGame((s) => s.game);
+  const info = useMemo(() => {
+    if (!game || !placement) return null;
+    const path = placement.path?.length ? placement.path : placement.cell ? [[placement.cell.i, placement.cell.j] as [number, number]] : [];
+    if (!path.length) return null;
+    return { path, ok: validateRoad(game, path).errors.length === 0 };
+  }, [placement, game]);
+  if (!info) return null;
+  return (
+    <group>
+      {info.path.map(([i, j]) => (
+        <mesh key={`${i},${j}`} rotation-x={-Math.PI / 2} position={[i * CELL - HALF + CELL / 2, GROUND_Y + 0.3, j * CELL - HALF + CELL / 2]} material={info.ok ? ghostOk : ghostBad} renderOrder={5}>
+          <planeGeometry args={[CELL - 0.4, CELL - 0.4]} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 export function PlacementGhost() {
+  const placement = useGame((s) => s.placement);
+  if (placement?.defId === 'new_road') return <RoadGhost />;
+  return <BuildingGhost />;
+}
+
+function BuildingGhost() {
   const placement = useGame((s) => s.placement);
   const game = useGame((s) => s.game);
   const info = useMemo(() => {

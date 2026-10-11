@@ -1,6 +1,6 @@
 import type { BuildingKind, DistrictId, Jurisdiction, ModifierTarget } from '../domain/types';
 
-export type ProjectCategory = 'power' | 'mobility' | 'housing' | 'services' | 'economy' | 'resilience' | 'governance';
+export type ProjectCategory = 'power' | 'mobility' | 'housing' | 'services' | 'economy' | 'resilience' | 'governance' | 'private';
 export type ProjectMode = 'upgrade' | 'place' | 'program';
 
 export type CompletionEffect =
@@ -287,7 +287,35 @@ export const PROJECTS: ProjectDef[] = [
   },
 ];
 
+const dev = (id: string, name: string, short: string, kind: BuildingKind, fp: [number, number], cost: number, weeks: number, benefits: string[]): ProjectDef => ({
+  id, name, short, category: 'private', mode: 'place', placeKind: kind, footprint: fp,
+  cost, procurementWeeks: 1, constructionWeeks: weeks, opCost: 0, jurisdiction: 'local', costShare: 0.35,
+  benefits, risks: ['Uses scarce land', 'Investors expect power and roads to work'], uncertainty: [0.95, 1.05],
+  completion: [{ kind: 'createBuilding' }],
+});
+
 PROJECTS.push(
+  {
+    id: 'new_road',
+    name: 'New road',
+    short: 'Drag across empty land or vacant plots to lay a new street. Priced per segment.',
+    category: 'mobility', mode: 'place', footprint: [1, 1],
+    cost: 32_000_000, procurementWeeks: 1, constructionWeeks: 3, opCost: 0,
+    jurisdiction: 'local', costShare: 0,
+    benefits: ['More road capacity and new connections', 'Opens back plots to traffic and trade'],
+    risks: ['Roads attract more cars over time', 'Cannot cross homes, water or parks'],
+    uncertainty: [0.95, 1.05],
+    completion: [],
+  },
+  dev('dev_bungalow', 'Family bungalow', 'Co-fund a family bungalow for three households.', 'bungalow', [1, 1], 95_000_000, 6, ['3 new homes']),
+  dev('dev_duplex', 'Duplex', 'Co-fund a two-storey family duplex.', 'duplex', [1, 1], 180_000_000, 8, ['2 middle or high income homes']),
+  dev('dev_walkup', 'Block of flats', 'Co-fund a four-storey walk-up with 12 flats.', 'walkup', [1, 1], 460_000_000, 12, ['12 new flats']),
+  dev('dev_restaurant', 'Buka and restaurant', 'Back a local restaurant: amala, jollof, pepper soup.', 'restaurant', [1, 1], 55_000_000, 3, ['14 jobs', 'Lunchtime footfall for nearby shops']),
+  dev('dev_bar', 'Bar and lounge', 'Back a bar with suya, cold drinks and football screens.', 'bar', [1, 1], 70_000_000, 3, ['10 jobs', 'Nightlife: busiest on Fridays']),
+  dev('dev_office', 'Company office', 'Partner with a firm to build offices for banks, logistics or tech.', 'office', [1, 1], 950_000_000, 16, ['About 70 formal jobs', 'Business levy revenue']),
+  dev('dev_hotel', 'Hotel', 'Co-fund a hotel for business travellers and owambe guests.', 'hotel', [2, 1], 700_000_000, 14, ['70 jobs', 'Visitors spend in the district']),
+  dev('dev_mall', 'Shopping mall', 'A mall with supermarket, cinema and food court.', 'mall', [3, 3], 2_600_000_000, 24, ['420 jobs', 'Big business levy', 'Traffic and parking demand']),
+  dev('dev_factory', 'Factory', 'Light manufacturing: packaging, furniture, plastics.', 'factory', [2, 2], 850_000_000, 16, ['95 jobs', 'Very sensitive to power']),
   {
     id: 'prepaid_meters',
     name: 'Prepaid meter roll-out',
@@ -323,6 +351,7 @@ export const PROJECT_CATEGORIES: { id: ProjectCategory; label: string }[] = [
   { id: 'services', label: 'Health and education' },
   { id: 'economy', label: 'Economy' },
   { id: 'resilience', label: 'Flood resilience' },
+  { id: 'private', label: 'Homes and businesses' },
 ];
 
 export const JURISDICTION_INFO: Record<Jurisdiction, { label: string; note: string; extraWeeks: number }> = {

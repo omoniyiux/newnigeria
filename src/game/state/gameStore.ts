@@ -37,6 +37,9 @@ export interface Toast {
 export interface Placement {
   defId: string;
   cell: { i: number; j: number } | null;
+  /** Road drawing: start cell and current path. */
+  start?: { i: number; j: number } | null;
+  path?: [number, number][];
 }
 
 export interface Settings {
@@ -77,6 +80,8 @@ interface Store {
   startPlacement: (defId: string) => void;
   setPlacementCell: (c: { i: number; j: number } | null) => void;
   cancelPlacement: () => void;
+  setRoadDrag: (start: { i: number; j: number } | null, end: { i: number; j: number } | null) => void;
+  confirmRoad: () => void;
   confirmPlacement: () => boolean;
   startProject: (req: ProjectRequest) => boolean;
   cancelProject: (id: string) => void;
@@ -215,6 +220,34 @@ export const useGame = create<Store>((set, get) => {
       set({ placement: { ...p, cell } });
     },
     cancelPlacement: () => set({ placement: null }),
+    setRoadDrag: (start, end) => {
+      const p = get().placement;
+      if (!p) return;
+      if (!start || !end) {
+        set({ placement: { ...p, start, path: [] } });
+        return;
+      }
+      // L-shaped route: along the longer axis first, then the other.
+      const path: [number, number][] = [];
+      const di = Math.sign(end.i - start.i), dj = Math.sign(end.j - start.j);
+      const horizFirst = Math.abs(end.i - start.i) >= Math.abs(end.j - start.j);
+      let i = start.i, j = start.j;
+      path.push([i, j]);
+      if (horizFirst) {
+        while (i !== end.i) path.push([(i += di), j]);
+        while (j !== end.j) path.push([i, (j += dj)]);
+      } else {
+        while (j !== end.j) path.push([i, (j += dj)]);
+        while (i !== end.i) path.push([(i += di), j]);
+      }
+      set({ placement: { ...p, start, path, cell: end } });
+    },
+    confirmRoad: () => {
+      const { placement, game } = get();
+      if (!placement?.path?.length || !game) return;
+      const ok = apply(actStartProject(game, { defId: 'new_road', cells: placement.path }), 'Road approved. Works start next week.');
+      set({ placement: ok ? { defId: 'new_road', cell: null, path: [] } : { ...placement, start: null, path: [] } });
+    },
     confirmPlacement: () => {
       const { placement, game } = get();
       if (!placement || !placement.cell || !game) return false;

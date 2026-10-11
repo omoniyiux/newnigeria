@@ -53,6 +53,10 @@ export type BuildingKind =
   | 'motorPark'
   | 'waterTower'
   | 'affordableHousing'
+  | 'restaurant'
+  | 'bar'
+  | 'hotel'
+  | 'mall'
   | 'vacant';
 
 export type BuildingCategory =
@@ -199,6 +203,8 @@ export interface Project {
   jurisdiction: Jurisdiction;
   costShare: number;
   delayWeeks: number;
+  /** Cells for road projects. */
+  cells?: [number, number][];
 }
 
 export interface Policies {
