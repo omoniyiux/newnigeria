@@ -9,10 +9,11 @@ import { generateWorld } from '../world/worldGen';
 import { computeLedger } from './budget';
 import { aggregateBuildings, clamp, computeMetrics, conditionFactor, staffingFactor } from './metrics';
 import { Rng } from './rng';
+import { initialCitizens } from './citizens';
 import { historyPoint, updateObjectives } from './tick';
 
-export const SCHEMA_VERSION = 2;
-export const GAME_VERSION = '0.2.0';
+export const SCHEMA_VERSION = 3;
+export const GAME_VERSION = '0.3.0';
 
 export const DEFAULT_FACTIONS = { traders: 45, transport: 45, residents: 45, landlords: 55, police: 50, youth: 40, business: 50, waterside: 35 };
 
@@ -125,6 +126,7 @@ export function createInitialState(scenarioId = 'lagos_transformation', seedOver
     demands: [],
     factions: { ...DEFAULT_FACTIONS },
     lastDemandTick: 0,
+    citizens: initialCitizens(),
   };
 
   calibrate(state);

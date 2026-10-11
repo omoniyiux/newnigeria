@@ -15,6 +15,7 @@ import { focusOn } from '../../rendering/cameraState';
 import { buildingCenter } from '../../rendering/BuildingLayer';
 import { Bar, Meter, PanelShell, Row } from '../components';
 import { Icon } from '../icons';
+import { Lagosians } from './Lagosians';
 import { hours, levelColor, mins, naira, pct } from '../format';
 
 const G_LABEL = { low: 'Low', middle: 'Middle', high: 'High' } as const;
@@ -42,6 +43,7 @@ export function PeoplePanel({ onClose }: { onClose: () => void }) {
         <OverlayToggle mode="income" label="income" />
         <OverlayToggle mode="trust" label="trust" />
       </div>
+      <Lagosians />
       <div className="section">
         <h3>Left after essentials, by group</h3>
         {INCOME_GROUPS.map((g) => {

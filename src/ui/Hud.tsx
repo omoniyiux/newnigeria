@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useGame } from '../game/state/gameStore';
 import { TimeControls, TopBar } from './hud/TopBar';
 import { DemandModal } from './modals/DemandModal';
+import { InteriorView } from './modals/InteriorView';
 import { NavRail, PANEL_KEYS } from './hud/NavRail';
 import { HoverTooltip, Objectives, OverlayBar, PlacementBar, Toasts } from './hud/Bottom';
 import { DistrictLabels } from './hud/DistrictLabels';
@@ -75,6 +76,7 @@ export function Hud() {
       <TimeControls />
       <EventModal />
       <DemandModal />
+      <InteriorView />
       <SummaryModal />
       <MenuModal />
     </div>

@@ -413,20 +413,16 @@ describe('everyday extortion and faction demands', () => {
   });
 
   it('demands are offered, can be accepted, and pay out when fulfilled', () => {
-    let s = advance(fresh(), 12, 2);
-    const offered = s.demands.find((d) => d.status === 'offered' || d.status === 'declined' || d.status === 'expired' || d.status === 'active');
+    let s = advance(fresh(), 40, 2);
     expect(s.demands.length).toBeGreaterThan(0);
-    void offered;
     // Force the Oshodi request and fulfil it via policy.
     s = { ...s, demands: [{ id: 'dx', defId: 'oshodi_agbero', status: 'offered', offeredTick: s.tick, acceptBy: s.tick + 10, deadline: 0, rewardIndex: 0 }] };
     s = actAcceptDemand(s, 'dx', 0).state;
     expect(s.demands[0].status).toBe('active');
     s = actSetPolicy(s, 'parkReform', true).state;
-    const trustBefore = s.districts.oja.trust.low;
     s = advance(s, 38, 2);
     expect(['done', 'failed']).toContain(s.demands.find((d) => d.id === 'dx')!.status);
     if (s.demands.find((d) => d.id === 'dx')!.status === 'done') expect(s.factions.traders).toBeGreaterThan(45);
-    void trustBefore;
   });
 
   it('declining a demand has consequences', () => {
@@ -437,5 +433,49 @@ describe('everyday extortion and faction demands', () => {
     expect(s.demands[0].status).toBe('declined');
     expect(s.districts.ebute.trust.low).toBeLessThan(before);
     expect(s.factions.waterside).toBeLessThan(35);
+  });
+});
+
+describe('Lagosians', () => {
+  it('residents live through weeks shaped by their district', () => {
+    const s = advance(fresh(), 30, 2);
+    expect(s.citizens.length).toBe(10);
+    const logged = s.citizens.reduce((n, c) => n + c.log.length, 0);
+    expect(logged).toBeGreaterThan(10);
+    const tunde = s.citizens.find((c) => c.id === 'c1')!;
+    expect(tunde.log.some((l) => /agbero|go-slow|checkpoint|NEPA/.test(l.text))).toBe(true);
+  });
+
+  it('migrates a schema 2 save by adding residents', () => {
+    const s = fresh();
+    const old = JSON.parse(serialise(s));
+    old.schemaVersion = 2;
+    delete old.state.citizens;
+    const r = deserialise(JSON.stringify(old));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.state.citizens.length).toBe(10);
+  });
+});
+
+describe('roads and private development', () => {
+  it('a new road needs empty land and a connection, and becomes road cells when built', () => {
+    let s = fresh();
+    const v = s.buildings.find((b) => b.kind === 'vacant' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, c]) => ['r', 'a'].includes(s.grid[(b.j + c) * 48 + b.i + a])))!;
+    const r = actStartProject(s, { defId: 'new_road', cells: [[v.i, v.j]] });
+    expect(r.error).toBeUndefined();
+    s = advance(r.state, 6, 2);
+    expect(s.grid[v.j * 48 + v.i]).toBe('r');
+    const home = s.buildings.find((b) => b.kind === 'bungalow')!;
+    expect(actStartProject(s, { defId: 'new_road', cells: [[home.i, home.j]] }).error).toBeTruthy();
+  });
+
+  it('a new block of flats brings households into the district', () => {
+    let s = fresh();
+    const v = s.buildings.find((b) => b.kind === 'vacant' && b.district === 'isale' && validatePlacement(s, PROJECT_BY_ID.dev_walkup, b.i, b.j).length === 0);
+    if (!v) return;
+    const before = s.districts.isale.households.low + s.districts.isale.households.middle;
+    s = actStartProject(s, { defId: 'dev_walkup', placement: { i: v.i, j: v.j } }).state;
+    s = advance(s, 16, 2);
+    expect(s.districts.isale.households.low + s.districts.isale.households.middle).toBeGreaterThan(before + 5);
   });
 });

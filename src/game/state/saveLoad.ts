@@ -1,6 +1,7 @@
 import type { GameState } from '../domain/types';
 import { DISTRICT_IDS } from '../domain/types';
 import { DEFAULT_FACTIONS, GAME_VERSION, SCHEMA_VERSION } from '../simulation/scenario';
+import { initialCitizens } from '../simulation/citizens';
 
 export interface SaveGame {
   schemaVersion: number;
@@ -52,6 +53,12 @@ const MIGRATIONS: Record<number, (s: SaveGame) => SaveGame> = {
     st.factions ??= { ...DEFAULT_FACTIONS };
     st.lastDemandTick ??= st.tick;
     return { ...s, schemaVersion: 2, state: st };
+  },
+  // v2 -> v3: representative residents.
+  2: (s) => {
+    const st = s.state as GameState;
+    st.citizens ??= initialCitizens();
+    return { ...s, schemaVersion: 3, state: st };
   },
 };
 

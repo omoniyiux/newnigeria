@@ -442,4 +442,6 @@ export interface GameState {
   demands: DemandInstance[];
   factions: Record<FactionId, number>;
   lastDemandTick: number;
+  /** Representative residents (see simulation/citizens.ts). */
+  citizens: import('../simulation/citizens').Citizen[];
 }

@@ -2,6 +2,7 @@ import { BALANCE } from '../config/balance';
 import { BUILDINGS } from '../content/buildings';
 import { DISTRICTS } from '../content/districts';
 import { processDemands } from './demands';
+import { processCitizens } from './citizens';
 import { SCENARIOS } from '../config/scenario';
 import type { GameState, HistoryPoint } from '../domain/types';
 import { DISTRICT_IDS, INCOME_GROUPS } from '../domain/types';
@@ -144,6 +145,7 @@ export function tick(prev: GameState): GameState {
   // 8. Events and faction demands
   processEvents(s, rng);
   processDemands(s, rng);
+  processCitizens(s, rng);
 
   // 9. Recompute metrics after events, record history and objectives
   metrics = computeMetrics(s);

@@ -64,6 +64,8 @@ interface Store {
   showSummary: boolean;
   menuOpen: boolean;
   settings: Settings;
+  interiorId: string | null;
+  setInterior: (id: string | null) => void;
   /** Increments whenever buildings change structurally, so the renderer can rebuild instances. */
   worldVersion: number;
 
@@ -150,6 +152,8 @@ export const useGame = create<Store>((set, get) => {
     menuOpen: false,
     settings: loadSettings(),
     worldVersion: 0,
+    interiorId: null,
+    setInterior: (interiorId) => set({ interiorId }),
 
     newGame: (scenarioId) => {
       const game = createInitialState(scenarioId);
@@ -181,6 +185,9 @@ export const useGame = create<Store>((set, get) => {
         if (entry === prevLogTop || (prevLogTop && entry.tick === prevLogTop.tick && entry.text === prevLogTop.text)) break;
         if (entry.kind === 'good' || entry.kind === 'bad' || entry.kind === 'project') toasts.push({ id: ++toastId, kind: entry.kind, text: entry.text });
       }
+      // Street news: one notable moment from a resident's week.
+      const story = next.citizens.find((c) => c.log[0]?.tick === next.tick && Math.abs(c.log[0].mood) >= 10);
+      if (story && next.tick % 2 === 0) toasts.push({ id: ++toastId, kind: story.log[0].mood > 0 ? 'good' : 'bad', text: `${story.name.split(' ')[0]}: ${story.log[0].text}` });
       set((st) => ({
         game: next,
         worldVersion: changed ? st.worldVersion + 1 : st.worldVersion,

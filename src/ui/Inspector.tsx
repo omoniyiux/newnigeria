@@ -12,6 +12,7 @@ import { Bar, Meter, Problem, Row, Sparkline } from './components';
 import { Icon } from './icons';
 import { hours, levelColor, mins, naira, pct } from './format';
 import { ProjectReview } from './ProjectReview';
+import { roomKind } from './modals/InteriorView';
 import { useState } from 'react';
 
 function districtPrograms(d: DistrictId, ids: string[]) {
@@ -149,6 +150,11 @@ export function Inspector() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
           <span className="chip">{DISTRICTS[b.district].name}</span>
           <span style={{ display: 'flex', gap: 6 }}>
+            {roomKind(b) !== 'none' && (
+              <button className="btn small" onClick={() => useGame.getState().setInterior(b.id)} data-testid="look-inside">
+                <Icon name="eye" size={14} /> Look inside
+              </button>
+            )}
             <button className="xbtn" onClick={() => focusOn(cx, cz, 70)} aria-label="Focus camera" title="Focus camera"><Icon name="focus" size={15} /></button>
             <button className="xbtn" onClick={() => select(null)} aria-label="Close inspector"><Icon name="close" size={15} /></button>
           </span>
