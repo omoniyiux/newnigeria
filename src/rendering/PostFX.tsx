@@ -9,6 +9,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { useGame } from '../game/state/gameStore';
 import { cameraState } from './cameraState';
+import { sharedUniforms } from './materials';
 
 /** Original grade: gentle tilt-shift focus band, warm humid tint, vignette. */
 const GradeShader = {
@@ -16,10 +17,12 @@ const GradeShader = {
     tDiffuse: { value: null },
     uRes: { value: new THREE.Vector2(1, 1) },
     uBlur: { value: 1 },
+    uNight: { value: 0 },
+    uDusk: { value: 0 },
   },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
   fragmentShader: `
-uniform sampler2D tDiffuse; uniform vec2 uRes; uniform float uBlur; varying vec2 vUv;
+uniform sampler2D tDiffuse; uniform vec2 uRes; uniform float uBlur; uniform float uNight; uniform float uDusk; varying vec2 vUv;
 void main(){
   float band = smoothstep(0.18, 0.5, abs(vUv.y - 0.55));
   float r = band * uBlur * 2.2;
@@ -46,7 +49,12 @@ void main(){
   col = max(col, vec3(0.035, 0.04, 0.05));
   // Aerial haze towards the top of the frame, where the view reaches the horizon.
   float haze = smoothstep(0.5, 1.0, vUv.y);
-  col = mix(col, vec3(0.86, 0.9, 0.92), haze * haze * 0.22);
+  col = mix(col, mix(vec3(0.86, 0.9, 0.92), vec3(0.08, 0.1, 0.16), uNight), haze * haze * 0.22);
+  col *= vec3(1.0 - uNight * 0.08, 1.0 - uNight * 0.02, 1.0 + uNight * 0.1);
+  col = mix(col, col * 1.25 + vec3(0.02, 0.025, 0.04), uNight * 0.6);
+  // Golden hour: warm highlights, rosy haze.
+  col *= mix(vec3(1.0), vec3(1.14, 0.97, 0.8), uDusk * 0.75);
+  col = mix(col, vec3(1.0, 0.72, 0.5), haze * uDusk * 0.18);
   vec2 d = vUv - 0.5;
   col *= 1.0 - dot(d, d) * 0.55;
   gl_FragColor = vec4(col, c.a);
@@ -92,7 +100,11 @@ export function PostFX() {
 
   useFrame(() => {
     const grade = composer.passes.find((p) => p instanceof ShaderPass) as ShaderPass | undefined;
-    if (grade) grade.uniforms.uBlur.value = Math.max(0, Math.min(1, (200 - cameraState.distance) / 140));
+    if (grade) {
+      grade.uniforms.uBlur.value = Math.max(0, Math.min(1, (200 - cameraState.distance) / 140));
+      grade.uniforms.uNight.value = sharedUniforms.uNight.value;
+      grade.uniforms.uDusk.value = sharedUniforms.uDusk.value;
+    }
     composer.render();
   }, 1);
   return null;

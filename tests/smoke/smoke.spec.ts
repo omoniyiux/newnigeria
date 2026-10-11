@@ -29,6 +29,9 @@ test('time controls advance the simulation', async ({ page }) => {
   await page.keyboard.press('Space');
   const st = await page.evaluate(() => (window as unknown as { __game: { getState: () => { game: { tick: number }; speed: number } } }).__game.getState());
   expect(st.game.tick).toBeGreaterThan(0);
+  await page.getByTestId('time-of-day').click();
+  const tod = await page.evaluate(() => (window as unknown as { __game: { getState: () => { settings: { timeOfDay: string } } } }).__game.getState().settings.timeOfDay);
+  expect(tod).not.toBe('day');
   expect(await page.getByTestId('date').innerText()).not.toEqual(before);
 });
 

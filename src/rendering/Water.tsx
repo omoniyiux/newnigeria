@@ -25,6 +25,8 @@ uniform float uTime;
 uniform vec3 uSun;
 uniform vec3 uSky;
 uniform float uRain;
+uniform float uNight;
+uniform float uDusk;
 varying vec3 vWorld;
 #include <common>
 #include <fog_pars_fragment>
@@ -75,6 +77,8 @@ void main() {
   foamLine *= smoothstep(0.2, 0.7, vnoise(p * 0.6 + t * 0.2));
   col = mix(col, vec3(0.92, 0.95, 0.94), clamp(foamLine, 0.0, 1.0) * 0.7);
   float alpha = mix(0.28, 0.93, smoothstep(0.0, 3.2, depth)) + foamLine * 0.35;
+  col = mix(col, col * vec3(1.05, 0.78, 0.62) + vec3(0.12, 0.05, 0.02) * fres, uDusk * 0.6);
+  col = mix(col, col * vec3(0.12, 0.16, 0.26) + vec3(0.01, 0.02, 0.05), uNight);
   gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -105,6 +109,8 @@ export function Water({ terrain, rain }: { terrain: TerrainData; rain: number })
         uSun: { value: SUN_DIR.clone() },
         uSky: { value: new THREE.Color(0xa9d4e6) },
         uRain: { value: 0 },
+        uNight: sharedUniforms.uNight,
+        uDusk: sharedUniforms.uDusk,
       },
     });
   }, [terrain]);

@@ -5,6 +5,10 @@ import { getAtlas } from './atlas';
 export const sharedUniforms = {
   uTime: { value: 0 },
   uWind: { value: 1 },
+  /** 0 = full day, 1 = full night. */
+  uNight: { value: 0 },
+  /** 0..1 golden hour around sunset and sunrise. */
+  uDusk: { value: 0 },
 };
 
 /**
@@ -15,10 +19,12 @@ export function makeBuildingMaterial(): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, map: getAtlas(), roughness: 0.84, metalness: 0.02 });
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = sharedUniforms.uTime;
+    shader.uniforms.uNight = sharedUniforms.uNight;
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
+varying vec3 vInst;
 attribute float aPart;
 attribute vec3 iWall;
 attribute vec3 iRoof;
@@ -36,6 +42,7 @@ varying vec3 vLocal;`,
 vPart = aPart;
 vFx = iFx;
 vSel = iMisc.x;
+vInst = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
 vCutDelta = position.y - iMisc.y;
 vLocal = position;
 if (aPart > 0.5 && aPart < 1.5) vColor.rgb *= iWall;
@@ -46,6 +53,8 @@ else if (aPart > 1.5 && aPart < 2.5) vColor.rgb *= iRoof;`,
         '#include <common>',
         `#include <common>
 uniform float uTime;
+uniform float uNight;
+varying vec3 vInst;
 varying float vPart;
 varying vec4 vFx;
 varying float vSel;
@@ -81,7 +90,16 @@ if (vPart > 2.5 && vPart < 3.5) metalnessFactor = 0.35;`)
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
 float selPulse = 0.5 + 0.5 * sin(uTime * 4.0);
-totalEmissiveRadiance += vec3(1.0, 0.8, 0.35) * (vSel > 1.5 ? 0.16 + 0.16 * selPulse : (vSel > 0.5 ? 0.13 : 0.0));`,
+totalEmissiveRadiance += vec3(1.0, 0.8, 0.35) * (vSel > 1.5 ? 0.16 + 0.16 * selPulse : (vSel > 0.5 ? 0.13 : 0.0));
+// Night: about two thirds of windows glow warm (generator, lamp or grid light); signs and lamps light up.
+if (uNight > 0.01) {
+  vec3 cell = floor(vLocal * vec3(0.9, 0.62, 0.9) + vInst * 0.37);
+  float lit = step(0.58, fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))) * 43758.5453));
+  float flicker = 0.85 + 0.15 * sin(uTime * 3.0 + dot(cell, vec3(1.3, 2.1, 0.7)));
+  if (vPart > 2.5 && vPart < 3.5) totalEmissiveRadiance += vec3(1.0, 0.6, 0.26) * lit * flicker * uNight * 0.8;
+  if (vPart > 3.5 && vPart < 4.5) totalEmissiveRadiance += diffuseColor.rgb * uNight * 0.55;
+  if (vPart > 4.5) totalEmissiveRadiance += vec3(1.0, 0.85, 0.5) * uNight * 2.0;
+}`,
       )
       .replace(
         '#include <opaque_fragment>',
@@ -90,7 +108,7 @@ outgoingLight = mix(outgoingLight, vFx.rgb * (0.35 + 1.1 * ovLum), vFx.a);
 #include <opaque_fragment>`,
       );
   };
-  m.customProgramCacheKey = () => 'building-v3';
+  m.customProgramCacheKey = () => 'building-v4';
   return m;
 }
 

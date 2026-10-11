@@ -47,6 +47,7 @@ export interface Settings {
   labels: boolean;
   edgePan: boolean;
   postFx: boolean;
+  timeOfDay: 'day' | 'dusk' | 'night' | 'cycle';
 }
 
 interface Store {
@@ -114,7 +115,7 @@ function structuralKey(s: GameState | null): string {
 }
 
 function loadSettings(): Settings {
-  const d: Settings = { quality: 'medium', labels: true, edgePan: false, postFx: true };
+  const d: Settings = { quality: 'medium', labels: true, edgePan: false, postFx: true, timeOfDay: 'day' };
   try {
     const raw = localStorage.getItem('naija-reimagined:settings:v2');
     return raw ? { ...d, ...JSON.parse(raw) } : d;

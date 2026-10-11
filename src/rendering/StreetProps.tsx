@@ -5,6 +5,7 @@ import { DISTRICT_IDS } from '../game/domain/types';
 import { useGame } from '../game/state/gameStore';
 import { ARTERIAL_ROW, CELL, GRID, GROUND_Y, cellAt, cellCenter, districtAt, isRoad } from '../game/world/grid';
 import { Geo, PART, h01 } from './geo';
+import { sharedUniforms } from './materials';
 import { getAtlas, shopSignUV, civicSignUV } from './atlas';
 
 
@@ -20,7 +21,7 @@ function lampGeo() {
   const g = new Geo();
   g.cyl(0, 0, 0, 0.07, 4.6, 6, 0x9aa0a6);
   g.box(-0.05, 4.5, -0.05, 1.1, 4.6, 0.05, 0x9aa0a6);
-  g.box(0.7, 4.38, -0.15, 1.25, 4.5, 0.15, 0xfff6cf, PART.fixed);
+  g.box(0.7, 4.38, -0.15, 1.25, 4.5, 0.15, 0xfff6cf, PART.lamp);
   g.quad([-0.35, 4.65, -0.3], [0.35, 4.65, -0.3], [0.35, 4.75, 0.3], [-0.35, 4.75, 0.3], 0x1d3a5c, PART.glass);
   return g.toGeometry();
 }
@@ -97,6 +98,34 @@ export function StreetProps({ buildings }: { buildings: Building[] }) {
     return { poles: mesh, wires: wg };
   }, [grid, material]);
 
+  const lampMaterial = useMemo(() => {
+    // Lamp heads glow at night.
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 });
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.uNight = sharedUniforms.uNight;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nattribute float aPart;\nvarying float vPart;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = aPart;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uNight;\nvarying float vPart;')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (vPart > 4.5) totalEmissiveRadiance += vec3(1.0, 0.86, 0.55) * uNight * 3.0;');
+    };
+    m.customProgramCacheKey = () => 'lamp-v1';
+    return m;
+  }, []);
+  const glowMaterial = useMemo(() => {
+    // Additive pool of lamplight on the road, visible only at night.
+    const m = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uNight: sharedUniforms.uNight },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform float uNight; varying vec2 vUv; void main(){ float d = length(vUv - 0.5) * 2.0; float a = smoothstep(1.0, 0.0, d); gl_FragColor = vec4(vec3(1.0, 0.72, 0.4) * a * a * uNight * 0.55, 1.0); }',
+    });
+    return m;
+  }, []);
+
   const lamps = useMemo(() => {
     const flags = lighting.split('').map(Number);
     const pts: [number, number, number][] = [];
@@ -112,17 +141,28 @@ export function StreetProps({ buildings }: { buildings: Building[] }) {
         if (horiz && !isRoad(cellAt(grid, i, j + 1))) pts.push([cx + 1.5, cz + CELL / 2 - 0.5, -Math.PI / 2]);
         else if (!horiz && !isRoad(cellAt(grid, i + 1, j))) pts.push([cx + CELL / 2 - 0.5, cz + 1.5, Math.PI]);
       }
-    const mesh = new THREE.InstancedMesh(lampGeo(), material, Math.max(1, pts.length));
+    const mesh = new THREE.InstancedMesh(lampGeo(), lampMaterial, Math.max(1, pts.length));
+    const glowGeo = new THREE.PlaneGeometry(9, 9);
+    glowGeo.rotateX(-Math.PI / 2);
+    const glow = new THREE.InstancedMesh(glowGeo, glowMaterial, Math.max(1, pts.length));
     const m = new THREE.Matrix4();
     pts.forEach(([x, z, r], k) => {
       m.makeRotationY(r);
       m.setPosition(x, GROUND_Y + 0.16, z);
       mesh.setMatrixAt(k, m);
+      // Pool of light under the lamp head (offset along the arm).
+      const hx = x + Math.cos(-r) * 1.0, hz = z + Math.sin(-r) * 1.0;
+      m.makeTranslation(hx, GROUND_Y + 0.25, hz);
+      glow.setMatrixAt(k, m);
     });
     mesh.count = pts.length;
+    glow.count = pts.length;
+    glow.renderOrder = 4;
+    glow.frustumCulled = false;
     mesh.castShadow = true;
+    mesh.userData.glow = glow;
     return mesh;
-  }, [grid, lighting, material]);
+  }, [grid, lighting, lampMaterial, glowMaterial]);
 
   const parked = useMemo(() => {
     const pts: [number, number, number, number][] = [];
@@ -168,6 +208,7 @@ export function StreetProps({ buildings }: { buildings: Building[] }) {
         <lineBasicMaterial color={0x1c1c1c} transparent opacity={0.7} />
       </lineSegments>
       <primitive object={lamps} />
+      <primitive object={lamps.userData.glow} />
       <primitive object={parked} />
       {boards.map((b, k) => (
         <mesh key={k} geometry={b.geo} material={material} position={[b.x, GROUND_Y, b.z]} rotation-y={b.r} castShadow />

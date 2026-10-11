@@ -72,6 +72,7 @@ export function TimeControls() {
   const blocked = !!game.activeEvent || game.ended;
   const scenario = SCENARIOS[game.scenarioId];
   const next = speed === 1 ? 2 : speed === 2 ? 4 : 1;
+  const timeOfDay = useGame((s) => s.settings.timeOfDay);
   return (
     <div className="timectl">
       <div className="datecard num" data-testid="date">
@@ -82,6 +83,20 @@ export function TimeControls() {
         <Icon name={speed === 0 ? 'play' : 'pause'} size={24} stroke={3} />
       </button>
       <div className="row2">
+        <button
+          className="roundbtn small"
+          onClick={() => {
+            const order = ['day', 'dusk', 'night', 'cycle'] as const;
+            const cur = useGame.getState().settings.timeOfDay;
+            useGame.getState().setSettings({ timeOfDay: order[(order.indexOf(cur) + 1) % order.length] });
+          }}
+          title={`Time of day: ${timeOfDay} (click to change)`}
+          aria-label="Change time of day"
+          data-testid="time-of-day"
+          style={{ fontSize: 15 }}
+        >
+          {timeOfDay === 'day' ? '☀' : timeOfDay === 'dusk' ? '◐' : timeOfDay === 'night' ? '☾' : '↻'}
+        </button>
         <button className="roundbtn small num" onClick={() => !blocked && setSpeed(next as 1 | 2 | 4)} title="Change speed (1, 2, 3)" aria-label="Change speed" data-testid="speed-cycle" style={{ fontWeight: 900, fontSize: 13 }}>
           ×{speed === 0 ? 1 : speed}
         </button>
