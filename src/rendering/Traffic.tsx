@@ -186,7 +186,12 @@ export function Traffic({ terrain }: { terrain: TerrainData }) {
       occ.set(key, (occ.get(key) ?? 0) + 1);
     }
     const counts = [0, 0, 0, 0, 0, 0];
+    const ban = game.policies.okadaBan;
     for (const a of list) {
+      if (ban && a.type === 4) {
+        a.type = 0;
+        a.speed = SPEED[0];
+      }
       const flow = paused ? 0.25 : 1;
       if (a.route >= 0) {
         const pts = routes[a.route].points;
