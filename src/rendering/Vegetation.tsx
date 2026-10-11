@@ -10,6 +10,7 @@ import { Geo, PART, h01 } from './geo';
 import { corridorDistance } from './corridors';
 import { inFarm } from './Farms';
 import { makeFoliageMaterial } from './materials';
+import { broadleafGeometry, clumpGeometry, makeCardFoliageMaterial, palmGeometry as cardPalm } from './foliage';
 import { buildingCenter, localSize, renderFacing } from './BuildingLayer';
 
 /** Soft, lumpy foliage blob with smooth normals and clumped colour variation. */
@@ -36,99 +37,10 @@ function icosa(g: Geo, cx: number, cy: number, cz: number, r: number, sy: number
   }
 }
 
-function palmGeometry(): THREE.BufferGeometry {
-  const g = new Geo();
-  const segs = 4;
-  const height = 7;
-  let px = 0, pz = 0;
-  for (let s = 0; s < segs; s++) {
-    const t0 = s / segs, t1 = (s + 1) / segs;
-    const x0 = Math.pow(t0, 2) * 1.4, x1 = Math.pow(t1, 2) * 1.4;
-    const r0 = 0.2 - t0 * 0.07, r1 = 0.2 - t1 * 0.07;
-    g.with(0, 0, 0, 0, () => {
-      for (let k = 0; k < 5; k++) {
-        const a0 = (k / 5) * Math.PI * 2, a1 = ((k + 1) / 5) * Math.PI * 2;
-        const col = s % 2 ? 0x7a6448 : 0x8a7354;
-        g.quad(
-          [x0 + Math.cos(a1) * r0, t0 * height, Math.sin(a1) * r0],
-          [x0 + Math.cos(a0) * r0, t0 * height, Math.sin(a0) * r0],
-          [x1 + Math.cos(a0) * r1, t1 * height, Math.sin(a0) * r1],
-          [x1 + Math.cos(a1) * r1, t1 * height, Math.sin(a1) * r1],
-          col,
-          PART.fixed,
-        );
-      }
-    });
-    px = x1;
-    pz = 0;
-  }
-  const topY = height;
-  const fronds = 8;
-  for (let f = 0; f < fronds; f++) {
-    const a = (f / fronds) * Math.PI * 2 + (f % 2) * 0.2;
-    const len = 3.1 + (f % 3) * 0.3;
-    const dx = Math.cos(a), dz = Math.sin(a);
-    const nx = -dz, nz = dx;
-    const pts: [number, number, number][] = [];
-    for (let k = 0; k <= 4; k++) {
-      const t = k / 4;
-      pts.push([px + dx * len * t, topY + 0.35 - t * t * 2.2 + t * 0.6, pz + dz * len * t]);
-    }
-    const col = f % 2 ? 0x3f7d2c : 0x4f8f33;
-    for (let k = 0; k < 4; k++) {
-      const w0 = 0.55 * Math.sin(((k + 0.5) / 4) * Math.PI) + 0.05;
-      const w1 = 0.55 * Math.sin(((k + 1.5) / 4) * Math.PI) + 0.05;
-      const a0 = pts[k], a1 = pts[k + 1];
-      const l0: [number, number, number] = [a0[0] + nx * w0, a0[1] - 0.12, a0[2] + nz * w0];
-      const r0: [number, number, number] = [a0[0] - nx * w0, a0[1] - 0.12, a0[2] - nz * w0];
-      const l1: [number, number, number] = [a1[0] + nx * w1, a1[1] - 0.12, a1[2] + nz * w1];
-      const r1: [number, number, number] = [a1[0] - nx * w1, a1[1] - 0.12, a1[2] - nz * w1];
-      g.quad(r0, l0, l1, r1, col, PART.fixed);
-      g.quad(l0, r0, r1, l1, 0x2f5e22, PART.fixed);
-      g.tri(a0, l0, l1, col, PART.fixed);
-    }
-  }
-  return g.toGeometry();
-}
 
-function tuftGeometry(): THREE.BufferGeometry {
-  const g = new Geo();
-  for (let k = 0; k < 3; k++) {
-    const a = (k / 3) * Math.PI;
-    const cx = Math.cos(a) * 0.55, cz = Math.sin(a) * 0.55;
-    const col = [0x5f8a34, 0x7a9c3e, 0x4f7a2c][k];
-    g.quad([-cx, 0, -cz], [cx, 0, cz], [cx * 0.6, 0.55, cz * 0.6], [-cx * 0.6, 0.55, -cz * 0.6], col, PART.fixed);
-    g.quad([cx, 0, cz], [-cx, 0, -cz], [-cx * 0.6, 0.55, -cz * 0.6], [cx * 0.6, 0.55, cz * 0.6], col, PART.fixed);
-  }
-  icosa(g, 0.2, 0.5, 0.1, 0.09, 1, 0xf2d24a, 0, 1, 0);
-  return g.toGeometry();
-}
 
-function treeGeometry(seed: number): THREE.BufferGeometry {
-  const g = new Geo();
-  g.cyl(0, 0, 0, 0.22, 2.6, 5, 0x6b4a32, PART.fixed, 0.16);
-  const rng = new Rng(seed);
-  icosa(g, 0, 3.4, 0, 1.9, 0.8, 0x3a6a2a, 0.12, seed);
-  for (let k = 0; k < 2; k++) {
-    const a = rng.range(0, Math.PI * 2);
-    icosa(g, Math.cos(a) * 1.2, 3.0 + rng.range(-0.3, 0.6), Math.sin(a) * 1.2, 1.3, 0.85, 0x46782f, 0.14, seed + k + 1);
-  }
-  return g.toGeometry();
-}
 
-function treeLowGeometry(): THREE.BufferGeometry {
-  const g = new Geo();
-  g.cyl(0, 0, 0, 0.25, 2.4, 3, 0x5f4330, PART.fixed, 0.18);
-  icosa(g, 0, 3.6, 0, 2.2, 0.85, 0x36662b, 0.16, 5, 0);
-  return g.toGeometry();
-}
 
-function bushGeometry(): THREE.BufferGeometry {
-  const g = new Geo();
-  icosa(g, 0, 0.5, 0, 0.9, 0.65, 0x4d7d2f, 0.15, 3);
-  icosa(g, 0.6, 0.4, 0.3, 0.6, 0.7, 0x5b8f38, 0.15, 4);
-  return g.toGeometry();
-}
 
 function mangroveGeometry(): THREE.BufferGeometry {
   const g = new Geo();
@@ -152,12 +64,25 @@ interface Placement {
 
 export function Vegetation({ terrain, buildings, grid }: { terrain: TerrainData; buildings: Building[]; grid: string }) {
   const material = useMemo(() => makeFoliageMaterial(), []);
-  const geos = useMemo(() => ({ palm: palmGeometry(), tree: treeGeometry(11), tree2: treeGeometry(23), bush: bushGeometry(), mangrove: mangroveGeometry(), tuft: tuftGeometry(), treeLow: treeLowGeometry() }), []);
+  const cardMaterial = useMemo(() => makeCardFoliageMaterial(), []);
+  const geos = useMemo(
+    () => ({
+      palm: cardPalm(5, 7),
+      tree: broadleafGeometry(11, { height: 3.0, spread: 2.2 }),
+      tree2: broadleafGeometry(23, { height: 2.6, spread: 1.9, dark: true }),
+      bush: clumpGeometry('shrub', 1.1),
+      mangrove: mangroveGeometry(),
+      tuft: clumpGeometry('grass', 1.1),
+      treeLow: broadleafGeometry(37, { height: 2.4, spread: 2.5, dark: true }),
+      flowers: clumpGeometry('flowers', 1),
+    }),
+    [],
+  );
 
   const sets = useMemo(() => {
     const rng = new Rng(4242);
     const { noise } = createNoise2D(555);
-    const out: Record<keyof typeof geos, Placement[]> = { palm: [], tree: [], tree2: [], bush: [], mangrove: [], tuft: [], treeLow: [] };
+    const out: Record<keyof typeof geos, Placement[]> = { palm: [], tree: [], tree2: [], bush: [], mangrove: [], tuft: [], treeLow: [], flowers: [] };
     const add = (k: keyof typeof geos, x: number, y: number, z: number, s = 1) =>
       out[k].push({ x, y, z, s: s * rng.range(0.8, 1.25), r: rng.range(0, Math.PI * 2), tint: rng.range(-0.08, 0.08) });
 
@@ -175,7 +100,8 @@ export function Vegetation({ terrain, buildings, grid }: { terrain: TerrainData;
         const roadGap = Math.abs(x + 52) < 10 && z < -HALF;
         if (roadGap || corridorDistance(terrain, x, z) < 5 || inFarm(terrain, x, z, 2)) continue;
         const near = Math.max(Math.abs(x), Math.abs(z)) < 520;
-        if (near && rng.chance(0.9)) add('tuft', x, h, z, 1.3);
+        if (near && rng.chance(0.9)) add(rng.chance(0.18) ? 'flowers' : 'tuft', x, h, z, 1.3);
+        if (near && rng.chance(0.25)) add('bush', x + rng.range(-3, 3), h, z + rng.range(-3, 3), rng.range(0.8, 1.5));
         if (s < 26 && h < 1.8) {
           if (rng.chance(0.35)) add('palm', x, h, z, 1.05);
         } else if (forest > 0.62 && h > 1.5) {
@@ -270,7 +196,7 @@ export function Vegetation({ terrain, buildings, grid }: { terrain: TerrainData;
         b.push(p);
       }
       for (const list of buckets.values()) {
-        const mesh = new THREE.InstancedMesh(geos[k], material, list.length);
+        const mesh = new THREE.InstancedMesh(geos[k], k === 'mangrove' ? material : cardMaterial, list.length);
         let near = false;
         list.forEach((p, idx) => {
           q.setFromAxisAngle(up, p.r);
@@ -279,8 +205,8 @@ export function Vegetation({ terrain, buildings, grid }: { terrain: TerrainData;
           mesh.setColorAt(idx, col.setRGB(1, 1, 1).offsetHSL(p.tint * 0.3, 0, p.tint));
           if (Math.abs(p.x) < HALF + 90 && Math.abs(p.z) < HALF + 90) near = true;
         });
-        mesh.castShadow = near && k !== 'tuft';
-        mesh.receiveShadow = near;
+        mesh.castShadow = near && k !== 'tuft' && k !== 'flowers';
+        mesh.receiveShadow = near && (k === 'tuft' || k === 'flowers' || k === 'bush');
         mesh.instanceMatrix.needsUpdate = true;
         if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
         mesh.computeBoundingSphere();
