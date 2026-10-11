@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { IKOYI, LAGOS_ISLAND, LEKKI, VI, type TerrainData } from '../game/world/terrain';
 import { Rng } from '../game/simulation/rng';
 import { Geo, PART } from './geo';
+import { corridorDistance } from './corridors';
 import { civicSignUV, getAtlas, shopSignUV } from './atlas';
 
 export interface PlaceLabel {
@@ -136,7 +137,7 @@ function balogun(g: Geo, cx: number, cz: number, terrain: TerrainData) {
   const cols = [0xc8372d, 0xf2c230, 0x2a66b3, 0x1f8a55, 0xe36a2e, 0xffffff];
   for (let k = 0; k < 140; k++) {
     const x = cx + rng.range(-34, 34), z = cz + rng.range(-24, 24);
-    if (terrain.sdfAt(x, z) < 4) continue;
+    if (terrain.sdfAt(x, z) < 4 || corridorDistance(terrain, x, z) < 6) continue;
     const y = terrain.sample(x, z);
     g.cbox(x, y, z, 2.2, 1.6, 1.8, cols[k % cols.length]);
     if (k % 3 === 0) g.cone(x + 1.2, y + 1.6, z, 1.3, 0.6, 7, cols[(k + 2) % cols.length]);
@@ -149,8 +150,8 @@ export function Landmarks({ terrain }: { terrain: TerrainData }) {
     const s = (x: number, z: number) => terrain.sample(x, z);
     stadium(g, -250, s(-250, -60), -60);
     theatre(g, -255, s(-255, 120), 120);
-    mall(g, VI.cx + 50, s(VI.cx + 50, VI.cz + 4), VI.cz + 4, 7);
-    mall(g, 540, s(540, 352), 352, 11);
+    mall(g, VI.cx + 50, s(VI.cx + 50, VI.cz + 14), VI.cz + 14, 7);
+    mall(g, 560, s(560, 372), 372, 11);
     balogun(g, LAGOS_ISLAND.cx - 30, LAGOS_ISLAND.cz - 5, terrain);
     // Lekki–Ikoyi Link Bridge: from Ikoyi's east shore across the lagoon to Lekki Phase 1.
     cableBridge(g, IKOYI.cx + 56, IKOYI.cz + 18, LEKKI.x0 + 40, LEKKI.north + 14, terrain);

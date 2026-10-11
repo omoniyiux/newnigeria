@@ -7,6 +7,7 @@ import { AIRPORT, onIslands, type TerrainData } from '../game/world/terrain';
 import { Rng } from '../game/simulation/rng';
 import { createNoise2D } from '../game/world/noise';
 import { Geo, PART } from './geo';
+import { corridorDistance } from './corridors';
 import { makeFoliageMaterial } from './materials';
 import { buildingCenter, localSize, renderFacing } from './BuildingLayer';
 
@@ -171,7 +172,7 @@ export function Vegetation({ terrain, buildings, grid }: { terrain: TerrainData;
         if (onIsland) continue;
         const forest = noise(x * 0.008, z * 0.008) * 0.5 + 0.5;
         const roadGap = Math.abs(x + 52) < 10 && z < -HALF;
-        if (roadGap) continue;
+        if (roadGap || corridorDistance(terrain, x, z) < 5) continue;
         const near = Math.max(Math.abs(x), Math.abs(z)) < 520;
         if (near && rng.chance(0.9)) add('tuft', x, h, z, 1.3);
         if (s < 26 && h < 1.8) {
@@ -187,7 +188,7 @@ export function Vegetation({ terrain, buildings, grid }: { terrain: TerrainData;
           else add('bush', x, h, z, 1.4);
         }
       } else if (s > -14 && s < -2 && z < 360 && h > -2.5 && rng.chance(0.55)) {
-        add('mangrove', x, 0, z, 1.2);
+        { if (corridorDistance(terrain, x, z) > 6) add('mangrove', x, 0, z, 1.2); }
       }
     }
 

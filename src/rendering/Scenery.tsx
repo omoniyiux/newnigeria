@@ -5,6 +5,7 @@ import { GROUND_Y, HALF, cellCenter } from '../game/world/grid';
 import { EKO_ATLANTIC, IKOYI, LAGOS_ISLAND, LEKKI, VI, type TerrainData } from '../game/world/terrain';
 import { Rng } from '../game/simulation/rng';
 import { Geo, PART, h01 } from './geo';
+import { corridorDistance, islandRoads } from './corridors';
 
 /** External road polylines that vehicles can drive along (world xz, y). */
 export interface ExternalRoute {
@@ -162,12 +163,14 @@ function skyline(g: Geo, terrain: TerrainData) {
       const x = rng.range(zn.x0, zn.x1);
       const z = rng.range(zn.z0, zn.z1);
       if (!zn.inside(x, z) || terrain.sdfAt(x, z) < 5) continue;
-      placed++;
-      const y = terrain.sample(x, z);
       const tall = rng.chance(zn.tallShare);
       const h = tall ? rng.range(Math.max(zn.minH, 18), zn.maxH) : rng.range(zn.minH * 0.6, Math.min(16, zn.maxH));
       const w = tall ? rng.range(7, 13) : rng.range(5, 10);
       const d = tall ? rng.range(7, 13) : rng.range(5, 10);
+      // Keep bridges, rail and island roads clear of buildings.
+      if (corridorDistance(terrain, x, z) < Math.hypot(w, d) / 2 + 5) continue;
+      placed++;
+      const y = terrain.sample(x, z);
       const isGlass = tall && rng.chance(zn.glassShare);
       const col = isGlass ? glass[placed % glass.length] : walls[placed % walls.length];
       g.box(x - w / 2, y, z - d / 2, x + w / 2, y + h, z + d / 2, col, isGlass ? PART.glass : PART.fixed);
@@ -181,7 +184,7 @@ function skyline(g: Geo, terrain: TerrainData) {
     }
   }
   // A landmark tower on Victoria Island with an original crown silhouette.
-  const lx = VI.cx - 40, lz = VI.cz - 10;
+  const lx = VI.cx - 40, lz = VI.cz + 4;
   const ly = terrain.sample(lx, lz);
   g.cyl(lx, ly, lz, 6, 70, 16, 0x3d6f8f, PART.glass, 5.4);
   for (let f = 4; f < 70; f += 4) g.cyl(lx, ly + f, lz, 6.05, 0.4, 16, 0xf2f0ea, PART.fixed, 6.05);
@@ -224,8 +227,9 @@ export function Scenery({ terrain }: { terrain: TerrainData }) {
     void BRIDGE_SPLIT;
     roadRibbon(g, routes[3].points, 7.2, false);
     roadRibbon(g, routes[4].points, 7.0, false);
-    // Bridges render as raised decks where they cross water.
-    for (const r of [routes[1], routes[2]]) {
+    // Bridges render as raised decks where they cross water; island streets continue from them.
+    for (const pts of [routes[1].points, routes[2].points, ...islandRoads(terrain)]) {
+      const r = { points: pts };
       for (let k = 0; k < r.points.length - 1; k++) {
         const a = r.points[k], b = r.points[k + 1];
         const water = terrain.sample((a.x + b.x) / 2, (a.z + b.z) / 2) < 0.1;

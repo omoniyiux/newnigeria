@@ -11,7 +11,7 @@ const RAIL_X = 32 * CELL - HALF + CELL / 2; // Murtala Muhammed Way
 const DECK = 7.5;
 
 /** Rail alignment: from the north (towards Ikeja) down Murtala Muhammed Way, then across to Lagos Island. */
-function railPath(terrain: TerrainData): THREE.Vector3[] {
+export function railPath(terrain: TerrainData): THREE.Vector3[] {
   const pts: THREE.Vector3[] = [];
   for (let z = -700; z <= 150; z += 10) {
     const x = z < -HALF ? RAIL_X - Math.pow((-HALF - z) / 530, 1.5) * 120 : RAIL_X;
@@ -52,6 +52,20 @@ function railGeometry(path: THREE.Vector3[]): THREE.BufferGeometry {
       g.cbox(a.x, groundY - 2, a.z, 1.0, DECK + 1.1, 1.0, 0xc9c3b8);
       g.cbox(a.x, a.y - 1.3, a.z, 4.2, 0.5, 1.0, 0xb9b3a8);
     }
+  }
+  // Marina terminus on Lagos Island: the line ends inside a station hall, not in a building.
+  {
+    const e = path[path.length - 1], p = path[path.length - 2];
+    const ang = Math.atan2(e.x - p.x, e.z - p.z);
+    g.with(e.x, 0, e.z, ang, () => {
+      const y = e.y;
+      g.box(-6, y - 0.9, -2, 6, y + 0.3, 20, 0xd9d4ca);
+      for (const zz of [0, 6, 12, 18]) for (const xx of [-5.5, 5.5]) g.cbox(xx, y - DECK, zz, 0.6, DECK + 4.4, 0.6, 0xe8e2d6);
+      g.box(-6.5, y + 4, -2.5, 6.5, y + 4.6, 20.5, 0xc8372d);
+      g.box(-6.6, y + 4.1, -2.6, 6.6, y + 4.4, 20.6, 0x1f8a55);
+      g.box(-4, y - DECK, 20, 4, y + 0.3, 24, 0xe8e2d6);
+      g.with(0, y + 1.2, 24.05, 0, () => g.quad([-3, 0, 0], [3, 0, 0], [3, 1.4, 0], [-3, 1.4, 0], 0xffffff, PART.sign, civicSignUV('rail')));
+    });
   }
   // Stations on the viaduct.
   for (const st of STATIONS) {

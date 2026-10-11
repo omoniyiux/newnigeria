@@ -5,6 +5,7 @@ import { createNoise2D } from '../game/world/noise';
 import { AIRPORT, onIslands, type TerrainData } from '../game/world/terrain';
 import { Rng } from '../game/simulation/rng';
 import { Geo, PART } from './geo';
+import { corridorDistance } from './corridors';
 import { externalRoutes } from './Scenery';
 
 function distToRoutes(x: number, z: number, routes: THREE.Vector3[][]): number {
@@ -81,7 +82,7 @@ export function Outskirts({ terrain }: { terrain: TerrainData }) {
       if (onIslandCore(x, z)) continue;
       if (forest(x, z) > 0.2) continue;
       const road = distToRoutes(x, z, routes);
-      if (road < 7) continue;
+      if (road < 7 || corridorDistance(terrain, x, z) < 12) continue;
       const nearCity = Math.max(0, 1 - cd / 260);
       const nearRoad = Math.max(0, 1 - road / 70);
       const cluster = noise(x * 0.012, z * 0.012) * 0.5 + 0.5;
@@ -103,7 +104,7 @@ export function Outskirts({ terrain }: { terrain: TerrainData }) {
     for (let n = 0; n < 60; n++) {
       const x = rng.range(-700, -220);
       const z = rng.range(-700, 120);
-      if (forest(x, z) > 0 || terrain.sdfAt(x, z) < 20 || distToRoutes(x, z, routes) < 12) continue;
+      if (forest(x, z) > 0 || terrain.sdfAt(x, z) < 20 || distToRoutes(x, z, routes) < 12 || corridorDistance(terrain, x, z) < 16) continue;
       const w = rng.range(18, 40), d = rng.range(14, 30);
       const ang = rng.range(0, Math.PI);
       const rows = Math.floor(d / 2.2);
