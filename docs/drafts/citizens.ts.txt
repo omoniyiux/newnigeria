@@ -38,24 +38,24 @@ export function initialCitizens(): Citizen[] {
     id, name, age, job, jobKind, district, group, faith, portrait, savings, mood: 55, employed: true, rentWeek, log: [],
   });
   return [
-    c('c1', 'Tunde Bakare', 34, 'Danfo driver, Oshodi–Yaba route', 'driver', 'oja', 'low', 'muslim', P('#5a3a26', '#f2c230', '#1c1c1c', 'cap', false, { beard: true }), 45_000, 9),
-    c('c2', 'Mama Nkechi Okonkwo', 46, 'Pepper and tomato trader, Oshodi Market', 'trader', 'oja', 'low', 'christian', P('#6e4630', '#2f8a55', '#f2c230', 'gele', true), 120_000, 30),
+    c('c1', 'Tunde Bakare', 34, 'Danfo driver, Iddo–Yaba route', 'driver', 'oja', 'low', 'muslim', P('#5a3a26', '#f2c230', '#1c1c1c', 'cap', false, { beard: true }), 45_000, 9),
+    c('c2', 'Mama Nkechi Okonkwo', 46, 'Pepper and tomato trader, Oyingbo Market', 'trader', 'oja', 'low', 'christian', P('#6e4630', '#2f8a55', '#f2c230', 'gele', true), 120_000, 30),
     c('c3', 'Sewanu Agbo', 27, 'Fisherman and canoe ferry, Makoko', 'fisher', 'ebute', 'low', 'christian', P('#4a2e1e', '#2a66b3', '#f2f0ea', 'none', false), 18_000, 14),
     c('c4', 'Chiamaka Eze', 26, 'Software tester at a Yaba start-up', 'office', 'iwaju', 'middle', 'christian', P('#7e5236', '#e36a2e', '#1c1c1c', 'braids', true, { glasses: true }), 350_000, 40),
     c('c5', 'Alhaji Sule Garba', 52, 'Owns two trucks at Apapa port', 'trucker', 'ironworks', 'middle', 'muslim', P('#5a3a26', '#f2f0ea', '#2a66b3', 'fila', false, { beard: true }), 900_000, 22),
     c('c6', 'Funmi Adeyemi', 38, 'Nurse at Yaba Primary Health Centre', 'nurse', 'isale', 'middle', 'christian', P('#6e4630', '#f2f0ea', '#2f9e6a', 'none', true), 260_000, 5),
     c('c7', 'Kunle Ajayi', 19, 'Okada rider saving for university', 'okada', 'isale', 'low', 'muslim', P('#5a3a26', '#c8372d', '#1c1c1c', 'cap', false), 22_000, 48),
-    c('c8', 'Mrs. Bisi Coker', 44, 'Branch manager at a bank, Lekki', 'banker', 'estate', 'high', 'christian', P('#7e5236', '#1c2a3a', '#c9962f', 'gele', true), 4_500_000, 18),
+    c('c8', 'Mrs. Bisi Coker', 44, 'Branch manager at a bank, Akoka', 'banker', 'estate', 'high', 'christian', P('#7e5236', '#1c2a3a', '#c9962f', 'gele', true), 4_500_000, 18),
     c('c9', 'Ibrahim Musa', 30, 'Keke rider, Makoko to Yaba', 'keke', 'ebute', 'low', 'muslim', P('#4a2e1e', '#1f8a55', '#f2f0ea', 'fila', false), 30_000, 35),
     c('c10', 'Zainab Bello', 22, 'Hairdresser with her own salon chair, Yaba', 'stylist', 'iwaju', 'low', 'muslim', P('#5a3a26', '#7b3fa0', '#f2c230', 'hijab', true), 40_000, 26),
   ];
 }
 
 const ROADS: Record<DistrictId, string> = {
-  isale: 'Ojuelegba Road', iwaju: 'Herbert Macaulay Way', estate: 'Admiralty Way', ironworks: 'Wharf Road', oja: 'Agege Motor Road', ebute: 'Makoko Road',
+  isale: 'Ojuelegba Road', iwaju: 'Herbert Macaulay Way', estate: 'Akoka Road', ironworks: 'Wharf Road', oja: 'Murtala Muhammed Way', ebute: 'Makoko Road',
 };
 const PARKS: Record<DistrictId, string> = {
-  isale: 'Ojuelegba under-bridge', iwaju: 'Yaba bus stop', estate: 'Lekki Phase 1 gate', ironworks: 'Apapa wharf gate', oja: 'Oshodi motor park', ebute: 'Makoko junction',
+  isale: 'Ojuelegba under-bridge', iwaju: 'Yaba bus stop', estate: 'UNILAG gate', ironworks: 'Apapa wharf gate', oja: 'Iddo motor park', ebute: 'Makoko junction',
 };
 
 const naira = (v: number) => `₦${Math.round(v).toLocaleString()}`;

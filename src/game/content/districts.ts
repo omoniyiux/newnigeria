@@ -113,11 +113,11 @@ export const DISTRICTS: Record<DistrictId, DistrictDef> = {
   },
   estate: {
     id: 'estate',
-    name: 'Lekki Phase 1',
+    name: 'Akoka',
     archetype: 'planned',
     tagline: 'Newer planned development',
     description:
-      'Gated estates and new towers with private generators. Residents pay some of the highest rents in Nigeria and expect services to work.',
+      'University of Lagos staff estates, new apartment towers and a shopping mall by the lagoon. Residents pay high rents and expect services to work.',
     rect: [33, 0, 48, 24],
     streetSpacing: 6,
     streetOffset: 3,
@@ -183,11 +183,11 @@ export const DISTRICTS: Record<DistrictId, DistrictDef> = {
   },
   oja: {
     id: 'oja',
-    name: 'Oshodi',
+    name: 'Ebute Metta',
     archetype: 'market',
     tagline: 'Market and commercial zone',
     description:
-      'The big market, shop rows, kiosks and the motor park where agberos collect levies. Thousands of traders depend on power, drainage and footfall.',
+      'Oyingbo Market, shop rows, kiosks, the railway junction and Iddo Motor Park where agberos collect levies. Thousands of traders depend on power, drainage and footfall.',
     rect: [17, 25, 32, 48],
     streetSpacing: 4,
     streetOffset: 2,

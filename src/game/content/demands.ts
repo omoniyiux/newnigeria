@@ -52,20 +52,20 @@ export const DEMANDS: DemandDef[] = [
     id: 'oshodi_agbero',
     faction: 'traders',
     district: 'oja',
-    giver: { name: 'Alhaja Folake Adebayo', role: 'Iyaloja, Oshodi Market', portrait: { skin: '#6b4430', outfit: '#7b2f86', accent: '#f2c230', head: 'gele', female: true } },
-    title: 'End agbero levies at Oshodi',
+    giver: { name: 'Alhaja Folake Adebayo', role: 'Iyaloja, Oyingbo Market', portrait: { skin: '#6b4430', outfit: '#7b2f86', accent: '#f2c230', head: 'gele', female: true } },
+    title: 'End agbero levies at Oyingbo and Iddo',
     body:
       'Governor, my women pay touts five times before they even open their stalls: loading, "security", "union", parking, and "settlement". Every naira they take is a naira our children do not eat. Give us one receipted levy and drive these collectors out.',
-    task: 'Adopt cashless park levies and bring Oshodi extortion below 40%',
+    task: 'Adopt cashless park levies and bring Ebute Metta extortion below 40%',
     weeksToAccept: 10,
     weeksToComplete: 40,
     offerWhen: (s) => s.tick >= 3,
     progress: (s) => {
       const e = s.districts.oja.extortion;
-      return { value: s.policies.parkReform ? below(e, 0.4, 0.74) : 0, done: s.policies.parkReform && e < 0.4, text: `Oshodi extortion ${Math.round(e * 100)}% (target under 40%)` };
+      return { value: s.policies.parkReform ? below(e, 0.4, 0.74) : 0, done: s.policies.parkReform && e < 0.4, text: `Ebute Metta extortion ${Math.round(e * 100)}% (target under 40%)` };
     },
     rewards: [
-      { label: 'Traders rally behind you (+8 trust in Oshodi)', effects: [{ type: 'trust', district: 'oja', amount: 8 }] },
+      { label: 'Traders rally behind you (+8 trust in Ebute Metta)', effects: [{ type: 'trust', district: 'oja', amount: 8 }] },
       { label: 'Market boom for a year (+6% business health)', effects: [{ type: 'modifier', target: 'business', district: 'oja', amount: 0.06, weeks: 52 }] },
     ],
     decline: { label: 'Traders feel abandoned', effects: [{ type: 'trust', district: 'oja', amount: -4 }] },
@@ -165,7 +165,7 @@ export const DEMANDS: DemandDef[] = [
     id: 'lekki_okada',
     faction: 'business',
     district: 'estate',
-    giver: { name: 'Mr. Babatunde Coker', role: 'Chairman, Lekki Phase 1 residents association', portrait: { skin: '#5a3a26', outfit: '#1c2a3a', accent: '#f2f0ea', head: 'none', female: false, glasses: true } },
+    giver: { name: 'Mr. Babatunde Coker', role: 'Chairman, Akoka residents association', portrait: { skin: '#5a3a26', outfit: '#1c2a3a', accent: '#f2f0ea', head: 'none', female: false, glasses: true } },
     title: 'Ban okadas from our roads',
     body:
       'Every week another accident at our junctions. Riders without helmets, against traffic, with three passengers. The estates want okadas off the main roads. We know some people depend on them, but safety must come first.',
@@ -176,7 +176,7 @@ export const DEMANDS: DemandDef[] = [
     progress: (s) => ({ value: s.policies.okadaBan ? 1 : 0, done: s.policies.okadaBan, text: s.policies.okadaBan ? 'Okada ban in force' : 'Okadas still on main roads' }),
     rewards: [
       { label: 'Estates back you (+6 high income trust)', effects: [{ type: 'trust', district: 'all', group: 'high', amount: 6 }] },
-      { label: 'Estate developers invest ₦200m', effects: [{ type: 'treasury', amount: 200_000_000 }] },
+      { label: 'Developers invest ₦200m', effects: [{ type: 'treasury', amount: 200_000_000 }] },
     ],
     decline: { label: 'Estate residents unhappy', effects: [{ type: 'trust', district: 'all', group: 'high', amount: -3 }] },
     fail: { label: 'Estates feel ignored', effects: [{ type: 'trust', district: 'all', group: 'high', amount: -4 }] },
@@ -210,20 +210,20 @@ export const DEMANDS: DemandDef[] = [
     faction: 'transport',
     district: 'oja',
     giver: { name: 'Comrade Ganiyu Lawal', role: 'Branch chairman, danfo drivers’ union', portrait: { skin: '#4a2e1e', outfit: '#f2c230', accent: '#1c1c1c', head: 'beret', female: false, beard: true } },
-    title: 'Clear Oshodi’s drains before the rains',
+    title: 'Clear Ebute Metta’s drains before the rains',
     body:
       'Every rainy season the drains under the bridge fill with refuse and the whole motor park floods. Our buses stand in water for days. Fix the drains properly this time, not just for the cameras.',
-    task: 'Raise drainage in Oshodi to 60%',
+    task: 'Raise drainage in Ebute Metta to 60%',
     weeksToAccept: 8,
     weeksToComplete: 30,
     offerWhen: (s) => s.tick >= 6 && s.tick % 52 < 30,
     progress: (s) => {
       const d = s.districts.oja.drainageCondition;
-      return { value: clamp01((d - 0.42) / 0.18), done: d >= 0.6, text: `Oshodi drainage ${Math.round(d * 100)}% (target 60%)` };
+      return { value: clamp01((d - 0.42) / 0.18), done: d >= 0.6, text: `Ebute Metta drainage ${Math.round(d * 100)}% (target 60%)` };
     },
     rewards: [
-      { label: 'Drivers back you (+5 trust in Oshodi)', effects: [{ type: 'trust', district: 'oja', amount: 5 }] },
-      { label: 'Union pauses its levy war (−10% extortion in Oshodi)', effects: [{ type: 'modifier', target: 'extortion', district: 'oja', amount: -0.1, weeks: 40 }] },
+      { label: 'Drivers back you (+5 trust in Ebute Metta)', effects: [{ type: 'trust', district: 'oja', amount: 5 }] },
+      { label: 'Union pauses its levy war (−10% extortion in Ebute Metta)', effects: [{ type: 'modifier', target: 'extortion', district: 'oja', amount: -0.1, weeks: 40 }] },
     ],
     decline: { label: 'Drivers threaten a strike', effects: [{ type: 'modifier', target: 'mobility', district: 'oja', amount: 0.15, weeks: 2 }] },
     fail: { label: 'Strike over floods', effects: [{ type: 'modifier', target: 'mobility', district: 'all', amount: 0.15, weeks: 3 }] },

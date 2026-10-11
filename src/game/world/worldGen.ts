@@ -211,16 +211,16 @@ export function generateWorld(seed: number): GeneratedWorld {
   for (let y = 18; y < 20; y++) for (let x = 2; x < 5; x++) if (b.get(x, y) !== 'arterial') b.set(x, y, 'park');
 
   // 5. Large civic and economic anchors.
-  b.force('market', 21, 31, 5, 4, 'Oshodi Market');
-  b.force('motorPark', 26, 25, 3, 2, 'Oshodi Motor Park');
+  b.force('market', 21, 31, 5, 4, 'Oyingbo Market');
+  b.force('motorPark', 26, 25, 3, 2, 'Iddo Motor Park');
   b.force('school', 5, 9, 3, 2, 'Surulere Model Primary School');
   b.force('school', 2, 33, 3, 2, 'Apapa Community Primary School');
   b.force('port', 4, 43, 4, 2, 'Apapa Container Terminal');
   b.force('substation', 10, 30, 2, 2, 'Apapa Injection Substation');
   b.force('secretariat', 23, 22, 2, 2, 'Yaba LCDA Secretariat');
   b.force('clinic', 27, 14, 2, 2, 'Yaba Primary Health Centre');
-  b.force('mosque', 28, 37, 2, 2, 'Oshodi Central Mosque');
-  b.force('mall', 43, 4, 3, 3, 'Lekki Shopping Mall');
+  b.force('mosque', 28, 37, 2, 2, 'Ebute Metta Central Mosque');
+  b.force('mall', 43, 4, 3, 3, 'Akoka Shopping Mall');
   b.force('hotel', 24, 9, 2, 1, 'Hotel, Commercial Avenue');
 
   // 6. Smaller civic, utility and transport assets.
@@ -245,18 +245,18 @@ export function generateWorld(seed: number): GeneratedWorld {
   b.near('busStop', 'iwaju', 19, 23, 'Yaba Bus Stop', adjacentArterial);
   b.near('busStop', 'iwaju', 31, 10, 'Jibowu Bus Stop', adjacentArterial);
   b.near('busStop', 'ironworks', 6, 25, 'Apapa Wharf Bus Stop', adjacentArterial);
-  b.near('busStop', 'estate', 36, 23, 'Lekki Phase 1 Gate Bus Stop', adjacentArterial);
+  b.near('busStop', 'estate', 36, 23, 'UNILAG Gate Bus Stop', adjacentArterial);
   b.near('police', 'iwaju', 19, 12, 'Sabo Police Division');
   b.near('bank', 'iwaju', 26, 8, 'Bank branch, Herbert Macaulay Way');
-  b.near('bank', 'estate', 35, 20, 'Bank branch, Admiralty Way');
+  b.near('bank', 'estate', 35, 20, 'Bank branch, Akoka Road');
   b.near('church', 'isale', 8, 2, 'St. Paul’s Anglican Church');
   b.near('church', 'iwaju', 21, 16, 'Redemption Parish');
   b.near('church', 'ebute', 36, 39, 'Celestial Church, Makoko');
   b.near('mosque', 'isale', 10, 16, 'Surulere Central Mosque');
   b.near('petrol', 'ironworks', 12, 25, 'Filling station, Wharf Road');
-  b.near('petrol', 'estate', 44, 21, 'Filling station, Admiralty Way');
+  b.near('petrol', 'estate', 44, 21, 'Filling station, University Road');
   b.near('waterTower', 'isale', 14, 9, 'Surulere Water Tower');
-  b.near('waterTower', 'oja', 30, 30, 'Oshodi Water Tower');
+  b.near('waterTower', 'oja', 30, 30, 'Ebute Metta Water Tower');
 
   // 7. Fill the remaining land with the district lot mix.
   for (const id of DISTRICT_IDS) {

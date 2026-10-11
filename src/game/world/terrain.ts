@@ -24,6 +24,8 @@ export const EKO_ATLANTIC = { x0: 200, x1: 300, z0: 392, z1: 438 };
 /** Centre of the island skyline (Ikoyi/VI/Lagos Island), used by scenery. */
 export const ISLAND = { cx: 320, cz: 270, rx: 150, rz: 120 };
 export const BRIDGE_ROW_Z = 24 * 7 - HALF + 3.5;
+/** Murtala Muhammed International Airport (Ikeja), flattened land north-west of the district. */
+export const AIRPORT = { x0: -470, x1: -170, z0: -640, z1: -500 };
 
 const inEllipse = (x: number, z: number, e: { cx: number; cz: number; rx: number; rz: number }, wobble: number) =>
   ((x - e.cx) / e.rx) ** 2 + ((z - e.cz) / e.rz) ** 2 < 1 + wobble;
@@ -123,7 +125,9 @@ export function buildTerrain(grid: string, seed = 7): TerrainData {
     // Escarpments: abrupt steps give rocky outcrops and cliffs.
     const step = noise(x * 0.006 - 9, z * 0.006 + 4) * 0.5 + 0.5;
     const cliff = smooth(0.52, 0.56, step) * 14 + smooth(0.68, 0.71, step) * 12;
-    return (base + cliff) * ramp;
+    const ax = Math.max(AIRPORT.x0 - x, x - AIRPORT.x1, 0), az = Math.max(AIRPORT.z0 - z, z - AIRPORT.z1, 0);
+    const airportFlat = smooth(0, 60, Math.hypot(ax, az));
+    return (base + cliff) * ramp * airportFlat;
   };
 
   const heights = new Float32Array(N * N);

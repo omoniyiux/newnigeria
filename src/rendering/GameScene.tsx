@@ -22,6 +22,8 @@ import { StreetProps } from './StreetProps';
 import { LabelProjector } from './LabelProjector';
 import { Outskirts } from './Outskirts';
 import { Landmarks } from './Landmarks';
+import { RoadActors } from './RoadActors';
+import { Transit } from './Transit';
 
 function Clock() {
   const frames = { n: 0 };
@@ -56,8 +58,10 @@ function SceneContents() {
       <Scenery terrain={terrain} />
       <Outskirts terrain={terrain} />
       <Landmarks terrain={terrain} />
+      <Transit terrain={terrain} />
       <Traffic terrain={terrain} />
       <Pedestrians buildings={buildings} />
+      <RoadActors buildings={buildings} />
       <Construction />
       <Weather />
       <PlacementGhost />

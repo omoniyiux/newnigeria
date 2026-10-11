@@ -15,7 +15,7 @@ interface Step {
 const STEPS: Step[] = [
   {
     title: 'You have inherited a working, imperfect city',
-    body: 'Makoko, Oshodi, Yaba, Surulere, Apapa and Lekki Phase 1 already have homes, markets, roads and services. Nothing here is a blank slate. Your job is to find what is failing and fix it within a budget.',
+    body: 'Makoko, Ebute Metta, Yaba, Surulere, Apapa and Akoka already have homes, markets, roads and services. Nothing here is a blank slate. Your job is to find what is failing and fix it within a budget.',
   },
   {
     title: 'Find the weakest power supply',

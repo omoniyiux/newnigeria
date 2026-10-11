@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { HALF } from '../game/world/grid';
 import { createNoise2D } from '../game/world/noise';
-import { ISLAND, type TerrainData } from '../game/world/terrain';
+import { AIRPORT, onIslands, type TerrainData } from '../game/world/terrain';
 import { Rng } from '../game/simulation/rng';
 import { Geo, PART } from './geo';
 import { externalRoutes } from './Scenery';
@@ -26,7 +26,7 @@ function cityDist(x: number, z: number) {
 }
 
 function onIslandCore(x: number, z: number) {
-  return ((x - ISLAND.cx) / ISLAND.rx) ** 2 + ((z - ISLAND.cz) / ISLAND.rz) ** 2 < 0.8;
+  return onIslands(x, z) || (x > AIRPORT.x0 - 15 && x < AIRPORT.x1 + 15 && z > AIRPORT.z0 - 15 && z < AIRPORT.z1 + 15);
 }
 
 function houseGeo(kind: number): { walls: THREE.BufferGeometry; roof: THREE.BufferGeometry } {
@@ -78,7 +78,7 @@ export function Outskirts({ terrain }: { terrain: TerrainData }) {
       if (cd < 8) continue;
       const s = terrain.sdfAt(x, z);
       if (s < 6) continue;
-      if (onIslandCore(x, z) && rng.chance(0.6)) continue;
+      if (onIslandCore(x, z)) continue;
       if (forest(x, z) > 0.2) continue;
       const road = distToRoutes(x, z, routes);
       if (road < 7) continue;

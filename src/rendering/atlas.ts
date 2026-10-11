@@ -32,7 +32,7 @@ export const CIVIC_SIGNS = {
   clinic: ['HEALTH CENTRE', 'OPEN 24 HRS', '#ffffff', '#178a55'],
   healthPost: ['HEALTH POST', 'PRIMARY CARE', '#ffffff', '#178a55'],
   secretariat: ['LOCAL GOVERNMENT', 'SECRETARIAT', '#f4efe2', '#1f4e3a'],
-  market: ['ỌJÀ TUNTUN', 'MARKET', '#c8372d', '#ffe9a8'],
+  market: ['OYINGBO', 'MARKET', '#c8372d', '#ffe9a8'],
   police: ['POLICE', 'DIVISION', '#16233f', '#fff'],
   bankA: ['LAGOON TRUST', 'BANK', '#5a2a82', '#fff'],
   fuel: ['ỌNÀ FUEL', 'PMS • AGO', '#1b8f4a', '#fff'],
@@ -48,6 +48,9 @@ export const CIVIC_SIGNS = {
   bar: ['CHILL SPOT', 'LOUNGE • SUYA', '#1c1c1c', '#f2c230'],
   hotel: ['EKO HAVEN', 'HOTEL & SUITES', '#1f3a5f', '#f2d478'],
   mall: ['LAGOS MALL', 'SHOP • EAT • CINEMA', '#7b2f86', '#fff'],
+  rail: ['RAIL STATION', 'RED LINE', '#c8372d', '#fff'],
+  brt: ['BRT', 'BUS RAPID TRANSIT', '#1d5fb0', '#fff'],
+  airport: ['MURTALA MUHAMMED', 'INTERNATIONAL AIRPORT', '#1f8a55', '#fff'],
 } as const;
 
 export type CivicSign = keyof typeof CIVIC_SIGNS;

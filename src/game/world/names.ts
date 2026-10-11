@@ -6,9 +6,9 @@ import type { DistrictId } from '../domain/types';
 export const STREET_NAMES: Record<DistrictId, string[]> = {
   isale: ['Bode Thomas Street', 'Adeniran Ogunsanya Street', 'Ojuelegba Road', 'Akerele Street', 'Ogunlana Drive', 'Randle Avenue', 'Masha Road', 'Lawanson Road', 'Iyun Road', 'Babs Animashaun Road'],
   iwaju: ['Commercial Avenue', 'Montgomery Road', 'Tejuosho Street', 'Alagomeji Street', 'Sabo Road', 'Ojuelegba Road', 'Murtala Mohammed Way', 'Borno Way', 'St. Finbarrs Road', 'Akoka Road'],
-  estate: ['Admiralty Way', 'Fola Osibo Road', 'Admiralty Road', 'Durosimi Etti Drive', 'Freedom Way', 'T.F. Kuboye Road', 'Bisola Durosinmi-Etti Drive', 'Remi Olowude Street'],
+  estate: ['Akoka Road', 'University Road', 'Bajulaiye Road', 'Abule Oja Road', 'Ajayi Road', 'Iwaya Road', 'Commercial Road', 'Pedro Road'],
   ironworks: ['Wharf Road', 'Liverpool Road', 'Creek Road', 'Commercial Road', 'Warehouse Road', 'Burma Road', 'Point Road', 'Marine Beach Road'],
-  oja: ['Agege Motor Road', 'Bolade Street', 'Oshodi Road', 'Brown Street', 'Isolo Road', 'Ladipo Street', 'Arena Road', 'Mafoluku Road'],
+  oja: ['Oyingbo Market Road', 'Cemetery Street', 'Otto Road', 'Tapa Street', 'Apapa Road', 'Ebute Metta Road', 'Freeman Street', 'Jebba Street'],
   ebute: ['Makoko Road', 'Ilaje Street', 'Oko Baba Road', 'Herbert Macaulay Close', 'Adeniji Street', 'Alhaji Masha Street', 'Iwaya Road', 'Otto Road'],
 };
 

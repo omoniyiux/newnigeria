@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { GROUND_Y, HALF, cellCenter } from '../game/world/grid';
-import { ISLAND, type TerrainData } from '../game/world/terrain';
+import { EKO_ATLANTIC, IKOYI, LAGOS_ISLAND, LEKKI, VI, type TerrainData } from '../game/world/terrain';
 import { Rng } from '../game/simulation/rng';
 import { Geo, PART, h01 } from './geo';
 
@@ -41,7 +41,7 @@ export function externalRoutes(terrain: TerrainData): ExternalRoute[] {
   for (let k = 0; k <= 40; k++) {
     const t = k / 40;
     const z = ez - 3.5 - t * 520;
-    const x = ex - Math.pow(t, 1.6) * 260 + Math.sin(t * 5) * 18;
+    const x = ex - Math.pow(t, 1.6) * 90 + Math.sin(t * 5) * 14;
     express.push(new THREE.Vector3(x, terrain.sample(x, z) + 0.25, z));
   }
   const [wx, wz] = cellCenter(0, 24);
@@ -53,8 +53,37 @@ export function externalRoutes(terrain: TerrainData): ExternalRoute[] {
     west.push(new THREE.Vector3(x, terrain.sample(x, z) + 0.25, z));
   }
   void BRIDGE_LEN;
+  // Third Mainland Bridge, northbound: from the Yaba ramp junction up the lagoon to Oworonshoki.
+  const north: THREE.Vector3[] = [];
+  const nctrl: [number, number][] = [[bx + 3.5, bz], [175, bz], [196, -10], [200, -120], [192, -240], [168, -330], [150, -372], [120, -400]];
+  for (let s = 0; s < nctrl.length - 1; s++) {
+    const [x0, z0] = nctrl[s], [x1, z1] = nctrl[s + 1];
+    for (let k = 0; k < 5; k++) {
+      const t = k / 5;
+      const x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t;
+      const ground = terrain.sample(x, z);
+      north.push(new THREE.Vector3(x, ground > 0.2 ? ground + 0.25 : GROUND_Y + 2.2, z));
+    }
+  }
+  north[0].y = GROUND_Y + 0.6;
+  // Eko Bridge: from the Apapa/Ijora side across to the south-west of Lagos Island.
+  const [kx, kz] = cellCenter(16, 43);
+  const eko: THREE.Vector3[] = [];
+  const ectrl: [number, number][] = [[kx, kz + 3.5], [kx, 160], [20, 205], [100, 248], [158, 262], [190, 258]];
+  for (let s = 0; s < ectrl.length - 1; s++) {
+    const [x0, z0] = ectrl[s], [x1, z1] = ectrl[s + 1];
+    for (let k = 0; k < 5; k++) {
+      const t = k / 5;
+      const x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t;
+      const ground = terrain.sample(x, z);
+      eko.push(new THREE.Vector3(x, ground > 0.2 ? ground + 0.25 : GROUND_Y + 2.2, z));
+    }
+  }
+  eko[0].y = GROUND_Y + 0.4;
   return [
     { id: 'bridge', points: bridge, cell: [45, 24] },
+    { id: 'tmb_north', points: north, cell: [45, 24] },
+    { id: 'eko', points: eko, cell: [16, 43] },
     { id: 'express', points: express, cell: [16, 0] },
     { id: 'west', points: west, cell: [0, 24] },
   ];
@@ -100,36 +129,59 @@ function roadRibbon(g: Geo, pts: THREE.Vector3[], width: number, bridge: boolean
   }
 }
 
+interface Zone {
+  inside: (x: number, z: number) => boolean;
+  x0: number; x1: number; z0: number; z1: number;
+  count: number;
+  minH: number; maxH: number;
+  tallShare: number;
+  glassShare: number;
+}
+
 function skyline(g: Geo, terrain: TerrainData) {
   const rng = new Rng(77);
-  const glass = [0x3d6f8f, 0x2f5463, 0x6a8fa8, 0x4f7a6a, 0x8aa6b8];
-  const walls = [0xf2efe8, 0xd9d4ca, 0xe8dcc4, 0xc9d4da];
-  for (let k = 0; k < 140; k++) {
-    const a = rng.range(0, Math.PI * 2);
-    const r = Math.sqrt(rng.next()) * 0.72;
-    const x = ISLAND.cx + Math.cos(a) * ISLAND.rx * r;
-    const z = ISLAND.cz + Math.sin(a) * ISLAND.rz * r;
-    if (terrain.sdfAt(x, z) < 6) continue;
-    const y = terrain.sample(x, z);
-    const centre = 1 - r;
-    const tall = rng.chance(0.35 + centre * 0.4);
-    const h = tall ? rng.range(22, 60) * (0.6 + centre) : rng.range(5, 14);
-    const w = tall ? rng.range(7, 13) : rng.range(6, 11);
-    const d = tall ? rng.range(7, 13) : rng.range(6, 11);
-    const isGlass = tall && rng.chance(0.7);
-    const col = isGlass ? glass[k % glass.length] : walls[k % walls.length];
-    g.box(x - w / 2, y, z - d / 2, x + w / 2, y + h, z + d / 2, col, isGlass ? PART.glass : PART.fixed);
-    if (!isGlass) {
-      const floors = Math.floor(h / 1.8);
-      g.windows(x - w / 2, z - d / 2, x + w / 2, z + d / 2, y, floors, 1.8, 1.6, 0.9, 1.0, 0x2f4652, PART.glass);
-    } else {
-      for (let f = 3; f < h; f += 3) g.box(x - w / 2 - 0.05, y + f, z - d / 2 - 0.05, x + w / 2 + 0.05, y + f + 0.25, z + d / 2 + 0.05, 0xe8e8e8, PART.fixed);
+  const glass = [0x3d6f8f, 0x2f5463, 0x6a8fa8, 0x4f7a6a, 0x8aa6b8, 0x5a7f96];
+  const walls = [0xf2efe8, 0xd9d4ca, 0xe8dcc4, 0xc9d4da, 0xe6c9a0, 0xd8b8a0];
+  const roofs = [0x8a4b2c, 0xb03224, 0x9aa1a6, 0x2f5fa8];
+  const ell = (e: { cx: number; cz: number; rx: number; rz: number }, k = 0.85) => (x: number, z: number) => ((x - e.cx) / e.rx) ** 2 + ((z - e.cz) / e.rz) ** 2 < k;
+  const zones: Zone[] = [
+    // Victoria Island: banks, hotels and glass towers.
+    { inside: ell(VI), x0: VI.cx - VI.rx, x1: VI.cx + VI.rx, z0: VI.cz - VI.rz, z1: VI.cz + VI.rz, count: 90, minH: 14, maxH: 64, tallShare: 0.65, glassShare: 0.7 },
+    // Ikoyi: leafy streets with residential towers.
+    { inside: ell(IKOYI), x0: IKOYI.cx - IKOYI.rx, x1: IKOYI.cx + IKOYI.rx, z0: IKOYI.cz - IKOYI.rz, z1: IKOYI.cz + IKOYI.rz, count: 55, minH: 6, maxH: 46, tallShare: 0.4, glassShare: 0.5 },
+    // Lagos Island: dense old town, markets, Marina towers on the south edge.
+    { inside: ell(LAGOS_ISLAND), x0: LAGOS_ISLAND.cx - LAGOS_ISLAND.rx, x1: LAGOS_ISLAND.cx + LAGOS_ISLAND.rx, z0: LAGOS_ISLAND.cz - LAGOS_ISLAND.rz, z1: LAGOS_ISLAND.cz + LAGOS_ISLAND.rz, count: 120, minH: 5, maxH: 40, tallShare: 0.18, glassShare: 0.3 },
+    // Eko Atlantic: new towers on reclaimed land.
+    { inside: (x, z) => x > EKO_ATLANTIC.x0 + 6 && x < EKO_ATLANTIC.x1 - 6 && z > EKO_ATLANTIC.z0 + 6 && z < EKO_ATLANTIC.z1 - 6, x0: EKO_ATLANTIC.x0, x1: EKO_ATLANTIC.x1, z0: EKO_ATLANTIC.z0, z1: EKO_ATLANTIC.z1, count: 26, minH: 30, maxH: 80, tallShare: 1, glassShare: 0.9 },
+    // Lekki: estates, a few towers.
+    { inside: (x, z) => x > LEKKI.x0 + 10 && x < LEKKI.x1 - 20 && z > LEKKI.north + 14 && z < LEKKI.south - 14, x0: LEKKI.x0, x1: LEKKI.x1, z0: LEKKI.north, z1: LEKKI.south, count: 170, minH: 4, maxH: 34, tallShare: 0.08, glassShare: 0.4 },
+  ];
+  for (const zn of zones) {
+    let placed = 0;
+    for (let tries = 0; tries < zn.count * 6 && placed < zn.count; tries++) {
+      const x = rng.range(zn.x0, zn.x1);
+      const z = rng.range(zn.z0, zn.z1);
+      if (!zn.inside(x, z) || terrain.sdfAt(x, z) < 5) continue;
+      placed++;
+      const y = terrain.sample(x, z);
+      const tall = rng.chance(zn.tallShare);
+      const h = tall ? rng.range(Math.max(zn.minH, 18), zn.maxH) : rng.range(zn.minH * 0.6, Math.min(16, zn.maxH));
+      const w = tall ? rng.range(7, 13) : rng.range(5, 10);
+      const d = tall ? rng.range(7, 13) : rng.range(5, 10);
+      const isGlass = tall && rng.chance(zn.glassShare);
+      const col = isGlass ? glass[placed % glass.length] : walls[placed % walls.length];
+      g.box(x - w / 2, y, z - d / 2, x + w / 2, y + h, z + d / 2, col, isGlass ? PART.glass : PART.fixed);
+      if (!isGlass) {
+        g.windows(x - w / 2, z - d / 2, x + w / 2, z + d / 2, y, Math.max(1, Math.floor(h / 1.8)), 1.8, 1.6, 0.9, 1.0, 0x3c5260, PART.glass);
+        if (!tall) g.hip(x - w / 2, z - d / 2, x + w / 2, z + d / 2, y + h, 1.4, roofs[placed % roofs.length], PART.fixed, 0.3);
+      } else {
+        for (let f = 3; f < h; f += 3) g.box(x - w / 2 - 0.05, y + f, z - d / 2 - 0.05, x + w / 2 + 0.05, y + f + 0.25, z + d / 2 + 0.05, 0xe8e8e8, PART.fixed);
+      }
+      if (tall && rng.chance(0.4)) g.box(x - w / 4, y + h, z - d / 4, x + w / 4, y + h + rng.range(2, 6), z + d / 4, 0xe8e8e8, PART.fixed);
     }
-    if (tall && rng.chance(0.4)) g.box(x - w / 4, y + h, z - d / 4, x + w / 4, y + h + rng.range(2, 6), z + d / 4, 0xe8e8e8, PART.fixed);
-    if (tall && rng.chance(0.25)) g.cbox(x, y + h, z, 0.3, rng.range(5, 12), 0.3, 0xdddddd, PART.fixed);
   }
-  // A landmark tower with an original crown silhouette
-  const lx = ISLAND.cx - 30, lz = ISLAND.cz - 20;
+  // A landmark tower on Victoria Island with an original crown silhouette.
+  const lx = VI.cx - 40, lz = VI.cz - 10;
   const ly = terrain.sample(lx, lz);
   g.cyl(lx, ly, lz, 6, 70, 16, 0x3d6f8f, PART.glass, 5.4);
   for (let f = 4; f < 70; f += 4) g.cyl(lx, ly + f, lz, 6.05, 0.4, 16, 0xf2f0ea, PART.fixed, 6.05);
@@ -170,8 +222,16 @@ export function Scenery({ terrain }: { terrain: TerrainData }) {
     roadRibbon(g, routes[0].points.slice(0, 31), 7.2, true);
     roadRibbon(g, routes[0].points.slice(30), 7.2, false);
     void BRIDGE_SPLIT;
-    roadRibbon(g, routes[1].points, 7.2, false);
-    roadRibbon(g, routes[2].points, 7.0, false);
+    roadRibbon(g, routes[3].points, 7.2, false);
+    roadRibbon(g, routes[4].points, 7.0, false);
+    // Bridges render as raised decks where they cross water.
+    for (const r of [routes[1], routes[2]]) {
+      for (let k = 0; k < r.points.length - 1; k++) {
+        const a = r.points[k], b = r.points[k + 1];
+        const water = terrain.sample((a.x + b.x) / 2, (a.z + b.z) / 2) < 0.1;
+        roadRibbon(g, [a, b], 7.2, water);
+      }
+    }
     skyline(g, terrain);
     // Lighthouse on the barrier beach
     const lx = 260, lz = 395;

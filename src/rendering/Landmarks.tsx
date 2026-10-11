@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
-import { IKOYI, ISLAND, LAGOS_ISLAND, LEKKI, VI, type TerrainData } from '../game/world/terrain';
+import { IKOYI, LAGOS_ISLAND, LEKKI, VI, type TerrainData } from '../game/world/terrain';
 import { Rng } from '../game/simulation/rng';
 import { Geo, PART } from './geo';
 import { civicSignUV, getAtlas, shopSignUV } from './atlas';
@@ -23,16 +23,24 @@ export function placeLabels(terrain: TerrainData): PlaceLabel[] {
     at('Victoria Island', VI.cx, VI.cz, 'Malls · banks · Bar Beach', true),
     at('Lekki', (LEKKI.x0 + LEKKI.x1) / 2, (LEKKI.north + LEKKI.south) / 2, 'Phase 1 · Ajah', true),
     at('Eko Atlantic', 250, 415),
+    at('Lekki–Ikoyi Link Bridge', (IKOYI.cx + 56 + LEKKI.x0 + 40) / 2, (IKOYI.cz + 18 + LEKKI.north + 14) / 2),
     at('Third Mainland Bridge', 212, 60),
     at('Oworonshoki', 120, -360),
-    at('Ikeja', -330, -420, 'Allen Avenue · Computer Village', true),
+    at('Ikeja', -150, -470, 'Allen Avenue · Computer Village', true),
+    at('Murtala Muhammed Airport', -320, -600),
+    at('Yaba station', 59, -98),
+    at('Ebute Metta Junction', 59, 66),
     at('Maryland', -150, -300),
-    at('Ikorodu', -560, -620, undefined, true),
+    at('Ikorodu', 470, -560, 'across the lagoon', true),
+    at('Oshodi', -330, -220, 'Market · motor park'),
+    at('Mushin', -380, 30),
     at('National Stadium', -250, -60, 'Surulere'),
     at('National Theatre', -255, 120, 'Iganmu'),
-    at('Lagos Lagoon', 120, 250),
+    at('Lagos Lagoon', 330, -120, undefined, true),
+    at('Lagos Harbour', 40, 230),
+    at('Eko Bridge', 60, 222),
     at('Atlantic Ocean', 0, 560),
-    at('Bar Beach', ISLAND.cx + 30, 400),
+    at('Bar Beach', VI.cx + 30, VI.cz + 52),
   ];
 }
 
@@ -141,18 +149,11 @@ export function Landmarks({ terrain }: { terrain: TerrainData }) {
     const s = (x: number, z: number) => terrain.sample(x, z);
     stadium(g, -250, s(-250, -60), -60);
     theatre(g, -255, s(-255, 120), 120);
-    mall(g, ISLAND.cx + 70, s(ISLAND.cx + 70, ISLAND.cz + 90), ISLAND.cz + 90, 7);
-    mall(g, ISLAND.cx - 10, s(ISLAND.cx - 10, ISLAND.cz + 150), ISLAND.cz + 150, 11);
-    balogun(g, ISLAND.cx - 90, ISLAND.cz + 60, terrain);
-    // Lekki–Ikoyi link: march out from the island's north-east shore to the next land.
-    const ax = ISLAND.cx + 100, az = ISLAND.cz - 150;
-    let bx = ax, bz = az;
-    for (let k = 0; k < 120; k++) {
-      bx += 3;
-      bz -= 1.2;
-      if (k > 10 && terrain.sdfAt(bx, bz) > 4) break;
-    }
-    cableBridge(g, ax, az, bx, bz, terrain);
+    mall(g, VI.cx + 50, s(VI.cx + 50, VI.cz + 4), VI.cz + 4, 7);
+    mall(g, 540, s(540, 352), 352, 11);
+    balogun(g, LAGOS_ISLAND.cx - 30, LAGOS_ISLAND.cz - 5, terrain);
+    // Lekki–Ikoyi Link Bridge: from Ikoyi's east shore across the lagoon to Lekki Phase 1.
+    cableBridge(g, IKOYI.cx + 56, IKOYI.cz + 18, LEKKI.x0 + 40, LEKKI.north + 14, terrain);
     void civicSignUV;
     return g.toGeometry();
   }, [terrain]);

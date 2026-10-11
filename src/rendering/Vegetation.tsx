@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { BUILDINGS } from '../game/content/buildings';
 import type { Building } from '../game/domain/types';
 import { CELL, GRID, GROUND_Y, HALF, cellAt, cellCenter, districtAt, isRoad } from '../game/world/grid';
-import { ISLAND, type TerrainData } from '../game/world/terrain';
+import { AIRPORT, onIslands, type TerrainData } from '../game/world/terrain';
 import { Rng } from '../game/simulation/rng';
 import { createNoise2D } from '../game/world/noise';
 import { Geo, PART } from './geo';
@@ -167,7 +167,7 @@ export function Vegetation({ terrain, buildings, grid }: { terrain: TerrainData;
       const s = terrain.sdfAt(x, z);
       const h = terrain.sample(x, z);
       if (s > 0) {
-        const onIsland = ((x - ISLAND.cx) / ISLAND.rx) ** 2 + ((z - ISLAND.cz) / ISLAND.rz) ** 2 < 0.75;
+        const onIsland = onIslands(x, z) || (x > AIRPORT.x0 - 10 && x < AIRPORT.x1 + 10 && z > AIRPORT.z0 - 10 && z < AIRPORT.z1 + 10);
         if (onIsland) continue;
         const forest = noise(x * 0.008, z * 0.008) * 0.5 + 0.5;
         const roadGap = Math.abs(x + 52) < 10 && z < -HALF;

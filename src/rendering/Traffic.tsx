@@ -8,6 +8,7 @@ import type { TerrainData } from '../game/world/terrain';
 import { Rng } from '../game/simulation/rng';
 import { Geo, PART } from './geo';
 import { externalRoutes, type ExternalRoute } from './Scenery';
+import { roadActorState } from './RoadActors';
 
 type VType = 0 | 1 | 2 | 3 | 4 | 5; // car, danfo, bus, keke, okada, truck
 const SPEED = [9, 8, 7, 5.5, 10, 6];
@@ -135,7 +136,10 @@ export function Traffic({ terrain }: { terrain: TerrainData }) {
     for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (isRoad(cellAt(grid, i + di, j + dj))) out.push([i + di, j + dj]);
     return out;
   };
-  const routeAt = (i: number, j: number) => routes.findIndex((r) => r.cell[0] === i && r.cell[1] === j);
+  const routeAt = (i: number, j: number) => {
+    const options = routes.map((r, k) => (r.cell[0] === i && r.cell[1] === j ? k : -1)).filter((k) => k >= 0);
+    return options.length ? options[Math.floor(rng.current.next() * options.length)] : -1;
+  };
 
   const pickType = (d: DistrictId): VType => {
     const r = rng.current.next();
@@ -281,6 +285,8 @@ export function Traffic({ terrain }: { terrain: TerrainData }) {
             a.t = 0;
             occ.set(key, (occ.get(key) ?? 0) + 1);
             if (a.type === 1 && rng.current.chance(0.12)) a.wait = 1.2; // danfo picks up passengers
+            // Police checkpoint: most commercial vehicles are stopped and "settle" before moving on.
+            if (roadActorState.checkpoints.has(`${a.ci},${a.cj}`) && rng.current.chance(a.type === 0 ? 0.4 : 0.85)) a.wait = 1.2 + rng.current.next() * 2.5;
           }
         }
         const [x0, z0] = cellCenter(a.ci, a.cj);
@@ -288,7 +294,7 @@ export function Traffic({ terrain }: { terrain: TerrainData }) {
         const dx = x1 - x0, dz = z1 - z0;
         const l = Math.hypot(dx, dz) || 1;
         const art = cellAt(grid, a.ci, a.cj) === 'arterial' && cellAt(grid, a.ni, a.nj) === 'arterial';
-        const off = art ? (a.type === 2 ? 0.7 : 1.9) : 1.05;
+        const off = art ? (a.type === 2 ? 1.0 : 2.15) : 1.05;
         a.x = x0 + dx * a.t + (-dz / l) * off;
         a.z = z0 + dz * a.t + (dx / l) * off;
         a.y = GROUND_Y + 0.04;
