@@ -1,6 +1,7 @@
 import { formatDate, SCENARIOS } from '../../game/config/scenario';
 import { useGame, type OverlayMode, type PanelId } from '../../game/state/gameStore';
 import { Icon } from '../icons';
+import { Illustrated } from '../Illustrated';
 import { hours, mins, naira, pct } from '../format';
 
 /** Top-left cluster: menu, overview and the core resources (treasury, population, approval). */
@@ -31,7 +32,7 @@ export function TopBar() {
           <Icon name="menu" size={20} stroke={2.6} />
         </button>
         <button className={`roundbtn ${panel === 'overview' ? 'active' : ''}`} onClick={() => setPanel('overview')} aria-label="Overview" title="Overview (O)">
-          <Icon name="overview" size={19} stroke={2.4} />
+          <Illustrated name="overview" size={30} />
         </button>
         <div className="respill" data-testid="respill">
           <span className="cell num" onClick={() => open('budget')} title="Treasury and last week's balance" data-testid="metric-treasury">

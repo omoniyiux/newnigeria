@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useGame, type OverlayMode, type PanelId } from '../../game/state/gameStore';
 import { OVERLAY_INFO } from '../../rendering/overlay';
 import { Icon } from '../icons';
+import { Illustrated } from '../Illustrated';
 
 const ITEMS: { id: PanelId; label: string; icon: string; key: string }[] = [
   { id: 'build', label: 'Build', icon: 'build', key: 'B' },
@@ -45,14 +46,14 @@ export function NavRail() {
       <nav className="toolbar" aria-label="Main tools">
         {ITEMS.map((it) => (
           <button key={it.id} className={`tile ${panel === it.id ? 'active' : ''}`} onClick={() => setPanel(it.id)} title={`${it.label} (${it.key})`} data-testid={`nav-${it.id}`}>
-            <Icon name={it.icon} size={26} stroke={2.1} />
+            <Illustrated name={it.id} size={36} />
             <span className="tl">{it.label}</span>
             {it.id === 'projects' && active > 0 && <span className="alert num">{active}</span>}
             {it.id === 'events' && demands > 0 && <span className="alert">!</span>}
           </button>
         ))}
         <button className={`tile ${ovOpen || overlay !== 'none' ? 'active' : ''}`} onClick={() => setOvOpen(!ovOpen)} title="Map overlays" data-testid="nav-overlays">
-          <Icon name="layers" size={26} stroke={2.1} />
+          <Illustrated name="overlays" size={36} />
           <span className="tl">Overlays</span>
         </button>
       </nav>

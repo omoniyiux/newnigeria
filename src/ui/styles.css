@@ -318,7 +318,7 @@ table.data th { color: #7a6a4c; }
 
 /* Bottom toolbar of tiles */
 .toolbar { position: absolute; left: 50%; transform: translateX(-50%); bottom: 30px; display: flex; gap: 6px; padding: 0; }
-.tile { width: 58px; height: 58px; border-radius: 9px; border: 2px solid #1f3a5f; background: linear-gradient(180deg, #fbf6e7, #dccaa0); box-shadow: 0 4px 0 #13263f, 0 6px 10px rgba(0,0,0,0.35); display: grid; place-items: center; cursor: pointer; position: relative; color: #1f3a5f; transition: transform 0.08s; }
+.tile { width: 62px; height: 62px; border-radius: 9px; border: 2px solid #1f3a5f; background: linear-gradient(180deg, #fbf6e7, #dccaa0); box-shadow: 0 4px 0 #13263f, 0 6px 10px rgba(0,0,0,0.35); display: grid; place-items: center; cursor: pointer; position: relative; color: #1f3a5f; transition: transform 0.08s; }
 .tile:hover { transform: translateY(-2px); }
 .tile.active { background: linear-gradient(180deg, #fff6d6, #f0cf7a); border-color: #8a6219; }
 .tile .tl { position: absolute; bottom: -19px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 750; color: #fff; text-shadow: 0 1px 2px #000, 0 0 6px rgba(0,0,0,0.7); white-space: nowrap; }
