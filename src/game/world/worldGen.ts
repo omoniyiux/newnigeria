@@ -200,6 +200,25 @@ export function generateWorld(seed: number): GeneratedWorld {
     }
   }
 
+  // Remove dead-end stubs left by the irregular lanes so every street joins another at both ends.
+  for (let pass = 0; pass < 40; pass++) {
+    let changed = false;
+    for (let j = 0; j < GRID; j++)
+      for (let i = 0; i < GRID; i++) {
+        if (b.get(i, j) !== 'road') continue;
+        let n = 0;
+        for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const k = b.get(i + di, j + dj);
+          if (k === 'road' || k === 'arterial') n++;
+        }
+        if (n <= 1) {
+          b.set(i, j, 'land');
+          changed = true;
+        }
+      }
+    if (!changed) break;
+  }
+
   // Drainage canal through the waterside community.
   for (let j = 26; j < GRID; j++) {
     if (b.get(40, j) === 'water') break;

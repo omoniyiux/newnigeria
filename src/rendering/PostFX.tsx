@@ -5,6 +5,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { useGame } from '../game/state/gameStore';
 import { cameraState } from './cameraState';
@@ -38,9 +39,14 @@ void main(){
   }
   vec3 col = c.rgb;
   float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
-  col = mix(vec3(l), col, 1.1);
-  col = (col - 0.5) * 1.06 + 0.5;
-  col *= vec3(1.05, 1.01, 0.93);
+  // Warm, sunlit grade with a soft filmic toe and lifted shadows.
+  col = mix(vec3(l), col, 1.12);
+  col = (col - 0.5) * 1.05 + 0.5;
+  col *= vec3(1.06, 1.02, 0.92);
+  col = max(col, vec3(0.035, 0.04, 0.05));
+  // Aerial haze towards the top of the frame, where the view reaches the horizon.
+  float haze = smoothstep(0.5, 1.0, vUv.y);
+  col = mix(col, vec3(0.86, 0.9, 0.92), haze * haze * 0.22);
   vec2 d = vUv - 0.5;
   col *= 1.0 - dot(d, d) * 0.55;
   gl_FragColor = vec4(col, c.a);
@@ -63,6 +69,13 @@ export function PostFX() {
       const setSize = ao.setSize.bind(ao);
       ao.setSize = (w: number, h: number) => setSize(Math.max(1, Math.floor(w / 2)), Math.max(1, Math.floor(h / 2)));
       c.addPass(ao);
+    }
+    if (quality !== 'low') {
+      // Gentle glow on sunlit roofs, water highlights and white walls.
+      const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.12, 0.5, 0.97);
+      const setSize = bloom.setSize.bind(bloom);
+      bloom.setSize = (w: number, h: number) => setSize(Math.max(1, Math.floor(w / 2)), Math.max(1, Math.floor(h / 2)));
+      c.addPass(bloom);
     }
     c.addPass(new ShaderPass(GradeShader));
     c.addPass(new OutputPass());

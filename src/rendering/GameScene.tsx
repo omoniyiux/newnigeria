@@ -76,7 +76,7 @@ function SceneContents() {
 export function GameScene() {
   return (
     <Canvas
-      shadows
+      shadows="soft"
       dpr={[1, 1.5]}
       camera={{ fov: 36, near: 1, far: 6000, position: [200, 200, 200] }}
       gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.92 }}

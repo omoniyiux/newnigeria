@@ -90,6 +90,7 @@ export function Environment({ rain, shadowSize }: { rain: number; shadowSize: nu
         shadow-mapSize-height={shadowSize}
         shadow-bias={-0.0003}
         shadow-normalBias={0.5}
+        shadow-radius={3}
         shadow-camera-near={10}
         shadow-camera-far={1000}
       />

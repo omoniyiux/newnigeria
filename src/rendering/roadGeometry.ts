@@ -7,9 +7,10 @@ const Y = GROUND_Y;
 const SIDEWALK = 0.95;
 
 function roadColor(cond: number, local: boolean, underserved: boolean): number {
-  if (local && underserved && cond < 0.4) return 0x8f6a48; // laterite lane
-  const good = new THREE.Color(0x5b5e62);
-  const poor = new THREE.Color(0x7a746a);
+  if (local && underserved && cond < 0.4) return 0xc4a47c; // compacted laterite lane
+  // Sun-bleached, dusty surfaces: warm grey asphalt on main roads, sandy concrete on local streets.
+  const good = new THREE.Color(local ? 0x8f8676 : 0x6a655e);
+  const poor = new THREE.Color(local ? 0xa8977a : 0x837a6c);
   return good.lerp(poor, Math.max(0, Math.min(1, (0.85 - cond) / 0.6))).getHex();
 }
 
@@ -41,7 +42,7 @@ export function buildRoadGeometry(state: GameState): THREE.BufferGeometry {
       g.with(cx, Y, cz, 0, () => {
         g.box(-h, 0, -h, h, 0.04, h, color, PART.fixed);
         // sidewalks where the street meets a block
-        const sw = 0xb3aa9a;
+        const sw = 0xcbbd9f;
         const side = (dir: 'n' | 's' | 'e' | 'w') => {
           if (dir === 'n') g.box(-h, 0, -h, h, 0.16, -h + SIDEWALK, sw, PART.fixed);
           if (dir === 's') g.box(-h, 0, h - SIDEWALK, h, 0.16, h, sw, PART.fixed);
@@ -104,14 +105,16 @@ export function buildRoadGeometry(state: GameState): THREE.BufferGeometry {
           }
         }
         // potholes and patches grow as condition falls
-        const holes = Math.floor((1 - cond) * 4 * h01(i * 131 + j * 17));
+        // Wear shows as subtle patches and small potholes, toned to the road so they don't read as gaps.
+        const base = new THREE.Color(color);
+        const holes = Math.floor((1 - cond) * 2.5 * h01(i * 131 + j * 17));
         for (let k = 0; k < holes; k++) {
-          const px = (h01(i * 7 + j * 13 + k * 3) - 0.5) * 4.2;
-          const pz = (h01(i * 11 + j * 5 + k * 7) - 0.5) * 4.2;
-          const r = 0.25 + 0.35 * h01(i + j + k);
-          g.box(px - r, 0.041, pz - r * 0.8, px + r, 0.045, pz + r * 0.8, local && district === 'ebute' && cond < 0.4 ? 0x6e4f34 : 0x232426);
+          const px = (h01(i * 7 + j * 13 + k * 3) - 0.5) * 3.6;
+          const pz = (h01(i * 11 + j * 5 + k * 7) - 0.5) * 3.6;
+          const r = 0.18 + 0.22 * h01(i + j + k);
+          g.box(px - r, 0.041, pz - r * 0.8, px + r, 0.043, pz + r * 0.8, base.clone().multiplyScalar(0.72).getHex());
         }
-        if (cond < 0.55 && h01(i * 3 + j * 29) > 0.6) g.box(-1.6, 0.041, -1.1, 0.4, 0.043, 0.6, 0x45474a);
+        if (cond < 0.55 && h01(i * 3 + j * 29) > 0.6) g.box(-1.6, 0.041, -1.1, 0.4, 0.042, 0.6, base.clone().multiplyScalar(0.9).getHex());
       });
     }
   }

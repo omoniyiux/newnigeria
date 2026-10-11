@@ -17,6 +17,36 @@ export interface ExternalRoute {
 
 const BRIDGE_SPLIT = 30;
 
+/**
+ * Resample a road polyline every 3 units and lift it clear of the ground across its full width,
+ * so hills never poke through. Points over water keep their bridge height.
+ */
+function drape(terrain: TerrainData, pts: THREE.Vector3[], keepFirst = 0): THREE.Vector3[] {
+  const out: THREE.Vector3[] = pts.slice(0, keepFirst);
+  for (let k = Math.max(0, keepFirst - 1); k < pts.length - 1; k++) {
+    const a = pts[k], b = pts[k + 1];
+    const len = Math.hypot(b.x - a.x, b.z - a.z);
+    const n = Math.max(1, Math.ceil(len / 3));
+    const nx = -(b.z - a.z) / (len || 1), nz = (b.x - a.x) / (len || 1);
+    for (let s = k < keepFirst ? 1 : 0; s < n; s++) {
+      const t = s / n;
+      const x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t;
+      const ground = Math.max(...[-4.5, -2, 0, 2, 4.5].map((o) => terrain.sample(x + nx * o, z + nz * o)));
+      const overWater = terrain.sample(x, z) < 0.15;
+      out.push(new THREE.Vector3(x, overWater ? a.y + (b.y - a.y) * t : ground + 0.35, z));
+    }
+  }
+  out.push(pts[pts.length - 1].clone());
+  // Smooth vertical kinks so the road flows over the hills.
+  for (let pass = 0; pass < 2; pass++)
+    for (let k = 1; k < out.length - 1; k++) {
+      const g = terrain.sample(out[k].x, out[k].z);
+      if (g < 0.15) continue;
+      out[k].y = Math.max(out[k].y, (out[k - 1].y + out[k + 1].y) / 2);
+    }
+  return out;
+}
+
 export function externalRoutes(terrain: TerrainData): ExternalRoute[] {
   const [bx, bz] = cellCenter(45, 24);
   // Third Mainland Bridge: a ramp off Yaba joins the bridge, which runs south along the
@@ -83,17 +113,19 @@ export function externalRoutes(terrain: TerrainData): ExternalRoute[] {
   eko[0].y = GROUND_Y + 0.4;
   return [
     { id: 'bridge', points: bridge, cell: [45, 24] },
-    { id: 'tmb_north', points: north, cell: [45, 24] },
-    { id: 'eko', points: eko, cell: [16, 43] },
-    { id: 'express', points: express, cell: [16, 0] },
-    { id: 'west', points: west, cell: [0, 24] },
+    { id: 'tmb_north', points: drape(terrain, north, 2), cell: [45, 24] },
+    { id: 'eko', points: drape(terrain, eko, 2), cell: [16, 43] },
+    { id: 'express', points: drape(terrain, express, 1), cell: [16, 0] },
+    { id: 'west', points: drape(terrain, west, 1), cell: [0, 24] },
   ];
 }
 
 function roadRibbon(g: Geo, pts: THREE.Vector3[], width: number, bridge: boolean) {
+  let cumLen = 0;
   for (let k = 0; k < pts.length - 1; k++) {
     const a = pts[k], b = pts[k + 1];
     const dx = b.x - a.x, dz = b.z - a.z;
+    cumLen += Math.hypot(dx, dz);
     const l = Math.hypot(dx, dz) || 1;
     const nx = (-dz / l) * width / 2, nz = (dx / l) * width / 2;
     g.quad([a.x - nx, a.y, a.z - nz], [a.x + nx, a.y, a.z + nz], [b.x + nx, b.y, b.z + nz], [b.x - nx, b.y, b.z - nz], 0x34373b, PART.fixed);
@@ -113,7 +145,7 @@ function roadRibbon(g: Geo, pts: THREE.Vector3[], width: number, bridge: boolean
       for (const side of [-1, 1]) {
         g.quad([b.x + nx * side, b.y - 0.9, b.z + nz * side], [a.x + nx * side, a.y - 0.9, a.z + nz * side], [a.x + nx * side, a.y, a.z + nz * side], [b.x + nx * side, b.y, b.z + nz * side], 0xa29c90, PART.fixed);
       }
-      if (k % 2 === 0 && a.y > 1.5) {
+      if (a.y > 1.5 && Math.floor(cumLen / 26) !== Math.floor((cumLen - Math.hypot(dx, dz)) / 26)) {
         g.cbox(a.x, -3, a.z, 1.6, a.y - 0.9 + 3, 3.4, 0xb0aaa0, PART.fixed);
         // street lamps
         g.cbox(a.x, a.y + 1, a.z + nz * 0.95, 0.12, 3.8, 0.12, 0x9aa0a6, PART.fixed);
@@ -229,12 +261,19 @@ export function Scenery({ terrain }: { terrain: TerrainData }) {
     roadRibbon(g, routes[4].points, 7.0, false);
     // Bridges render as raised decks where they cross water; island streets continue from them.
     for (const pts of [routes[1].points, routes[2].points, ...islandRoads(terrain)]) {
-      const r = { points: pts };
-      for (let k = 0; k < r.points.length - 1; k++) {
-        const a = r.points[k], b = r.points[k + 1];
-        const water = terrain.sample((a.x + b.x) / 2, (a.z + b.z) / 2) < 0.1;
-        roadRibbon(g, [a, b], 7.2, water);
+      // Split into continuous runs of bridge deck (over water) and road (on land).
+      let run: THREE.Vector3[] = [pts[0]];
+      let runWater = terrain.sample(pts[0].x, pts[0].z) < 0.1;
+      for (let k = 1; k < pts.length; k++) {
+        const mid = terrain.sample((pts[k - 1].x + pts[k].x) / 2, (pts[k - 1].z + pts[k].z) / 2) < 0.1;
+        if (mid !== runWater && run.length > 1) {
+          roadRibbon(g, run, 7.2, runWater);
+          run = [pts[k - 1]];
+        }
+        runWater = mid;
+        run.push(pts[k]);
       }
+      if (run.length > 1) roadRibbon(g, run, 7.2, runWater);
     }
     skyline(g, terrain);
     // Lighthouse on the barrier beach
