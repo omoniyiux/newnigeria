@@ -30,6 +30,18 @@ function onIslandCore(x: number, z: number) {
   return onIslands(x, z) || (x > AIRPORT.x0 - 15 && x < AIRPORT.x1 + 15 && z > AIRPORT.z0 - 15 && z < AIRPORT.z1 + 15);
 }
 
+function boulderGeo(seed: number): THREE.BufferGeometry {
+  const g = new THREE.DodecahedronGeometry(1, 1);
+  const p = g.getAttribute('position');
+  for (let k = 0; k < p.count; k++) {
+    const x = p.getX(k), y = p.getY(k), z = p.getZ(k);
+    const n = 1 + 0.22 * Math.sin(x * 3.1 + seed) * Math.cos(z * 2.7 - seed) + 0.12 * Math.sin(y * 5 + seed * 2);
+    p.setXYZ(k, x * n * 1.25, Math.max(-0.3, y * n * 0.72), z * n);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
 function houseGeo(kind: number): { walls: THREE.BufferGeometry; roof: THREE.BufferGeometry } {
   const w = new Geo();
   const r = new Geo();
@@ -119,7 +131,21 @@ export function Outskirts({ terrain }: { terrain: TerrainData }) {
       });
     }
 
-    return { houses, farm: farm.toGeometry() };
+    // Boulders on cliff tops, slopes and rocky shores.
+    const rocks: { x: number; y: number; z: number; s: number; r: number }[] = [];
+    for (let n = 0; n < 16000 && rocks.length < 1400; n++) {
+      const x = rng.range(-740, 740), z = rng.range(-740, 740);
+      if (cityDist(x, z) < 30 || onIslandCore(x, z)) continue;
+      const s = terrain.sdfAt(x, z);
+      if (s < -3) continue;
+      const slope = Math.abs(terrain.sample(x + 2, z) - terrain.sample(x - 2, z)) + Math.abs(terrain.sample(x, z + 2) - terrain.sample(x, z - 2));
+      const shore = s < 8;
+      if (!(slope > 2.2 || (shore && rng.chance(0.08)) || rng.chance(0.012))) continue;
+      if (distToRoutes(x, z, routes) < 8 || corridorDistance(terrain, x, z) < 8) continue;
+      rocks.push({ x, z, y: terrain.sample(x, z) - 0.4, s: rng.range(0.8, slope > 2.2 ? 4.5 : 2.4), r: rng.range(0, Math.PI * 2) });
+    }
+
+    return { houses, farm: farm.toGeometry(), rocks };
   }, [terrain]);
 
   const houseMeshes = useMemo(() => {
@@ -151,6 +177,25 @@ export function Outskirts({ terrain }: { terrain: TerrainData }) {
     return out;
   }, [data]);
 
+  const rockMesh = useMemo(() => {
+    const mat = new THREE.MeshStandardMaterial({ color: 0x8a7a68, roughness: 0.95, flatShading: true });
+    const mesh = new THREE.InstancedMesh(boulderGeo(3), mat, Math.max(1, data.rocks.length));
+    const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const col = new THREE.Color();
+    data.rocks.forEach((r, k) => {
+      q.setFromEuler(new THREE.Euler(0, r.r, (k % 5) * 0.08));
+      m.compose(new THREE.Vector3(r.x, r.y, r.z), q, new THREE.Vector3(r.s, r.s * (0.7 + (k % 3) * 0.2), r.s * 0.9));
+      mesh.setMatrixAt(k, m);
+      mesh.setColorAt(k, col.setHSL(0.08 + (k % 4) * 0.01, 0.12 + (k % 3) * 0.04, 0.42 + (k % 5) * 0.04));
+    });
+    mesh.count = data.rocks.length;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.computeBoundingSphere();
+    return mesh;
+  }, [data]);
+
   useEffect(() => () => {
     houseMeshes.forEach((m) => m.dispose());
   }, [data, houseMeshes]);
@@ -160,6 +205,7 @@ export function Outskirts({ terrain }: { terrain: TerrainData }) {
       {houseMeshes.map((m, k) => (
         <primitive key={k} object={m} />
       ))}
+      <primitive object={rockMesh} />
       <mesh geometry={data.farm} receiveShadow>
         <meshStandardMaterial vertexColors roughness={0.95} />
       </mesh>

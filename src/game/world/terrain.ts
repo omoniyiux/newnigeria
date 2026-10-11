@@ -147,8 +147,16 @@ export function buildTerrain(grid: string, seed = 7): TerrainData {
           const islandHill = z >= 470 ? (noise(x * 0.02, z * 0.02) * 0.5 + 0.7) * smooth(6, 40, s) * 26 : 0;
           const hl = isBarrier ? 0 : z >= 470 ? islandHill : hill(x, z) * smooth(12, 70, s);
           h = 0.15 + beach * 0.5 + hl + noise(x * 0.05, z * 0.05) * 0.15 * beach;
-          // Blend to the flat city edge.
           const dCity = Math.max(Math.abs(x) - HALF, Math.abs(z) - HALF);
+          // Rocky sea cliffs along parts of the outer coast, rising sharply from a narrow shore.
+          const cliffN = noise(x * 0.008 + 21, z * 0.008 - 7);
+          const nearTheatre = Math.hypot(x + 255, z - 120) < 70;
+          if (!isBarrier && !nearTheatre && dCity > 60 && cliffN > -0.02) {
+            const strength = smooth(-0.02, 0.18, cliffN);
+            const face = smooth(3, 11, s) * (11 + 7 * (noise(x * 0.04, z * 0.04) * 0.5 + 0.5));
+            h = Math.max(h, 0.3 + face * strength + noise(x * 0.12, z * 0.12) * 0.8 * strength * smooth(3, 11, s));
+          }
+          // Blend to the flat city edge.
           if (dCity < 24) h = lerp(GROUND_Y, h, smooth(0, 24, dCity));
         }
       } else {

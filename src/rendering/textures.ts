@@ -47,7 +47,7 @@ export function groundTextures() {
     for (let k = 0; k < 60; k++) blob(ctx, rng.next() * S, rng.next() * S, 3 + rng.next() * 7, 'rgba(150,120,70,0.35)', S);
   });
   const rock = paint(S, (ctx, rng) => {
-    ctx.fillStyle = '#5d5248';
+    ctx.fillStyle = '#6e5f50';
     ctx.fillRect(0, 0, S, S);
     for (let k = 0; k < 700; k++) blob(ctx, rng.next() * S, rng.next() * S, 6 + rng.next() * 30, ['#4a4038', '#6e6256', '#3d342e', '#7a6d60'][k % 4] + '66', S);
     ctx.strokeStyle = 'rgba(30,24,20,0.55)';

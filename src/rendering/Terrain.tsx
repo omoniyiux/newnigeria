@@ -20,10 +20,13 @@ function makeTerrainMaterial() {
       .replace('#include <common>', `#include <common>
 attribute vec4 aMix;
 varying vec4 vMix;
-varying vec2 vWxz;`)
+varying vec2 vWxz;
+varying float vWy;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
 vMix = aMix;
-vWxz = (modelMatrix * vec4(position, 1.0)).xz;`);
+vec4 wpT = modelMatrix * vec4(position, 1.0);
+vWxz = wpT.xz;
+vWy = wpT.y;`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
 uniform sampler2D tGrass;
@@ -31,19 +34,23 @@ uniform sampler2D tRock;
 uniform sampler2D tSand;
 uniform sampler2D tDirt;
 varying vec4 vMix;
-varying vec2 vWxz;`)
+varying vec2 vWxz;
+varying float vWy;`)
       .replace('#include <map_fragment>', `
 vec2 tuv = vWxz / 14.0;
 vec2 tuv2 = vWxz / 61.0;
 vec3 g = texture2D(tGrass, tuv).rgb * 0.6 + texture2D(tGrass, tuv2).rgb * 0.4;
-vec3 r = texture2D(tRock, tuv * 0.8).rgb;
+// Rock is projected from the side so cliff faces show horizontal strata.
+vec2 ruv = vec2((vWxz.x + vWxz.y) / 16.0, vWy / 6.0);
+vec3 r = texture2D(tRock, ruv).rgb * vec3(1.12, 1.02, 0.9);
+r *= 0.9 + 0.1 * sin(vWy * 1.3 + sin(vWxz.x * 0.05) * 3.0);
 vec3 s = texture2D(tSand, tuv).rgb;
 vec3 d = texture2D(tDirt, tuv).rgb;
 vec4 w = vMix / max(0.001, vMix.x + vMix.y + vMix.z + vMix.w);
 vec3 splat = g * w.x + r * w.y + s * w.z + d * w.w;
 diffuseColor.rgb *= splat * 1.12;`);
   };
-  m.customProgramCacheKey = () => 'terrain-v2';
+  m.customProgramCacheKey = () => 'terrain-v3';
   return m;
 }
 
@@ -84,7 +91,11 @@ export function Terrain({ terrain }: { terrain: TerrainData }) {
       } else {
         wd = n2 > 0.72 ? (n2 - 0.72) * 3 : 0;
         if (s < 30) ws = Math.max(0, 1 - (s - 20) / 10) * 0.8;
-        wr = Math.min(1, Math.max(0, (slope - 0.45) * 2.2));
+        wr = Math.min(1, Math.max(0, (slope - 0.85) * 2.2));
+        // Steep faces are bare rock; grass and sand only cover gentle ground.
+        ws *= 1 - wr;
+        wd *= 1 - wr;
+        wg = Math.max(0, 1 - wr * 1.15);
         // Macro patches: dry yellow grass, lush dark grass.
         const dry = Math.max(0, noise(x * 0.006 + 40, z * 0.006) * 0.5 + 0.5 - 0.45);
         c.setRGB(0.9 + n * 0.12 + dry * 0.35, 0.95 + n * 0.08 + dry * 0.15, 0.85 - dry * 0.3);
